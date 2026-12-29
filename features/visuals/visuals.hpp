@@ -100,9 +100,11 @@ namespace features::visuals {
 	inline std::string m_custom_sky_box{ };
 
 	bool get_playerbox(player_t* entity, bbox_t& in);
-	namespace player {
-		void run();
-		void animate(player_t* entity, const int index);
+		namespace player {
+			void run();
+			void on_player_death(player_t* entity);
+			void draw_frozen_skeletons();
+			void animate(player_t* entity, const int index);
 		void flags(player_t* entity, bbox_t bbox);
 		void backtrack_dot(player_t* entity);
 		void backtrack_skeleton(player_t* entity);
