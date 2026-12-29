@@ -59,6 +59,14 @@ bool features::visuals::get_playerbox(player_t* entity, bbox_t& in) {
 }
 
 std::array<float, 64> fade;
+namespace {
+    struct frozen_skeleton_t {
+        std::vector<std::pair<vec3_t, vec3_t>> lines;
+        float expires = 0.f;
+    };
+    std::vector<frozen_skeleton_t> frozen_skeletons;
+}
+
 void features::visuals::player::run() {
 	if (!g::local)
 		return;
@@ -115,6 +123,7 @@ void features::visuals::player::run() {
 			dropped_weapons(entity);
 		}
 	}
+	draw_frozen_skeletons();
 }
 
 void features::visuals::player::animate(player_t* entity, const int index) {
@@ -445,6 +454,38 @@ void features::visuals::player::backtrack_skeleton(player_t* entity) {
 			}
 		}
 	}
+}
+
+void features::visuals::player::on_player_death(player_t* entity) {
+    if (!c::visuals::skeleton || !c::visuals::skeleton_freeze_on_death || !entity || !interfaces::model_info || !g::local) return;
+    if (entity->team() == g::local->team()) return;
+    auto hdr = interfaces::model_info->get_studio_model(entity->model());
+	if (!hdr) return;
+	frozen_skeleton_t snapshot;
+	const float freeze_duration = c::visuals::skeleton_freeze_duration < 0.5f ? 0.5f : (c::visuals::skeleton_freeze_duration > 2.0f ? 2.0f : c::visuals::skeleton_freeze_duration);
+	snapshot.expires = interfaces::globals->realtime + freeze_duration;
+    for (int i=0; i<hdr->bones_count; ++i) {
+        auto bone = hdr->bone(i);
+        if (!bone || bone->parent == -1 || !(bone->flags & BONE_USED_BY_HITBOX)) continue;
+        snapshot.lines.emplace_back(entity->get_bone_position(i), entity->get_bone_position(bone->parent));
+    }
+    if (!snapshot.lines.empty()) frozen_skeletons.emplace_back(std::move(snapshot));
+}
+
+void features::visuals::player::draw_frozen_skeletons() {
+    if (!c::visuals::skeleton || !c::visuals::skeleton_freeze_on_death || !interfaces::globals) return;
+	const auto now = interfaces::globals->realtime;
+	frozen_skeletons.erase(std::remove_if(frozen_skeletons.begin(), frozen_skeletons.end(), [now](const auto& s){ return s.expires <= now; }), frozen_skeletons.end());
+	for (const auto& snapshot : frozen_skeletons) {
+		const float duration = c::visuals::skeleton_freeze_duration > 0.01f ? c::visuals::skeleton_freeze_duration : 0.01f;
+		const float raw_alpha = (snapshot.expires - now) / duration;
+		const float fade_alpha = raw_alpha < 0.f ? 0.f : (raw_alpha > 1.f ? 1.f : raw_alpha);
+        for (const auto& line : snapshot.lines) {
+            vec3_t parent{}, child{};
+            if (interfaces::debug_overlay->world_to_screen(line.first, parent) && interfaces::debug_overlay->world_to_screen(line.second, child))
+                im_render.drawline(parent.x, parent.y, child.x, child.y, color_t(c::visuals::skeletonesp_clr[0], c::visuals::skeletonesp_clr[1], c::visuals::skeletonesp_clr[2], fade_alpha));
+        }
+    }
 }
 
 void features::visuals::player::skeleton(player_t* entity) {

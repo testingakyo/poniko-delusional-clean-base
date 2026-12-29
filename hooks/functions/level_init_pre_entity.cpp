@@ -1,4 +1,5 @@
 #include "../hooks.hpp"
+#include "../../features/demo_recorder/demo_recorder.hpp"
 #include "../../menu/config/config.hpp"
 #include "../../features/misc/misc.hpp"
 #include "../../features/visuals/visuals.hpp"
@@ -8,11 +9,13 @@
 
 void __fastcall sdk::hooks::level_init_pre_entity::level_init_pre_entity(void* self, void* edx, const char* map) {
 	ofunc(self, edx, map);
+	features::demo_recorder::on_level_init(map);
 	return panorama::scaleform_modify_all();
 }
 
 void __fastcall sdk::hooks::level_shutdown::level_shutdown(void* self, void* edx) {
 	ofunc(self, edx);
+	features::demo_recorder::on_level_shutdown();
 	return panorama::scaleform_init();
     features::weather::reset_weather(false);
 }

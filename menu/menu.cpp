@@ -1,6 +1,10 @@
 #include "menu.hpp"
+#include <string>
 #include "config/config.hpp"
 #include "../hooks/hooks.hpp"
+#include "../features/server_browser/server_browser.hpp"
+#include "../features/demo_recorder/demo_recorder.hpp"
+#include "../features/kill_sound/kill_sound.hpp"
 #include "../features/misc/misc.hpp"
 #include "../features/movement/movement.hpp"
 #include "../features/skins/skins.hpp"
@@ -15,29 +19,25 @@ static const char* ljnulling[4] = { "-w", "-s", "-a", "-d" };
 static const char* ad_key[3] = { "ej", "mj", "lj" };
 static const char* fb_angles[] = { "right", "backwards", "left" };
 static const char* tabs[] = { "indicators","positions" };
-static const char* indicators[13] = { "eb", "jb", "lj", "mj", "ps", "ej", "lb", "ad", "fm", "air", "as", "ast", "bast" };
-const char* font_flags[] = { "no hinting","no autohint","light hinting","mono hinting","bold","italic","no antialiasing","load color","bitmap","dropshadow","outline" };
-const char* fnt_tab[] = { "main indicator font", "sub indicator font", "spec font", "name font", "health font", "player weapon font", "dropped weapon font", "screen logs font", "watermark font", "music player font", "assist font"};
+static const char* indicators[14] = { "eb", "jb", "lj", "mj", "ps", "ej", "lb", "ad", "fm", "air", "as", "ast", "bast", "fb" };
+static const char* font_flags[] = { "no hinting","no autohint","light hinting","mono hinting","bold","italic","no antialiasing","load color","bitmap","dropshadow","outline" };
+static const char* fnt_tab[] = { "main indicator font", "sub indicator font", "spec font", "name font", "health font", "player weapon font", "dropped weapon font", "screen logs font", "watermark font", "music player font", "assist font"};
 static const char* WeatherTypes[] = { "rain","ash","heavy rain","snow"};
 static const char* render_positions[] = { "top left corner","bottom left corner","bottom right corner" };
-static const char* EdgebugTypes[] = { "delusional (og)","lobotomy" };
+static const char* EdgebugTypes[] = { "PONIKO (og)","lobotomy" };
 static const char* removals[5] = { "r_3dsky", "mat_postprocess", "cl_shadows", "mat_disable_bloom", "panorama_disable_blur" };
 static const char* materials[] = { "regular", "flat", "crystal", "pearlescent", "reverse pearlescent", "fog", "damascus", "model" };
 static const char* chams_overlay_types[] = { "glow", "outline", "metallic", "snow" };
 static const char* flags[6] = { "bot", "armor", "money", "scoped", "flashed", "defusing" };
 static const char* weapon_type[2] = { "text", "icon" };
 static const char* outline_type[2] = { "outter", "inner" };
-const char* data_center_list_names[] = { "australia", "austria", "brazil", "chile", "dubai", "france", "germany", "hong kong", "india (chennai)", "india (mumbai)", "japan", "luxembourg", "netherlands", "peru", "philipines", "poland", "singapore", "south africa", "spain", "sweden", "uk", "usa (atlanta)", "usa (seattle)", "usa (chicago)", "usa (los angeles)", "usa (moses lake)", "usa (oklahoma)", "usa (seattle)", "usa (washington dc)" };
-std::string data_center_list[] = { "syd", "vie", "gru", "scl", "dxb", "par", "fra", "hkg",
-   "maa", "bom", "tyo", "lux", "ams", "limc", "man", "waw", "sgp", "jnb",
-   "mad", "sto", "lhr", "atl", "eat", "ord", "lax", "mwh", "okc", "sea", "iad" };
 static const char* choices_copy[]{ "  pistol", "  heavy pistol", "  shotgun", "  heavy", "  smg", "  rifle", "  sniper", "  auto sniper"};
-static const char* skinchanger_knives[] = { "default", "bayonet", "m9", "karambit", "bowie", "butterfly", "falchion", "flip", "gut", "huntsman", "shaddow-daggers", "navaja", "stiletto", "talon", "ursus", "default ct", "default t", "gold knife", "css", "outdoor", "canis", "paracord", "skeleton" };
+static const char* skinchanger_knives[] = { "default", "default ct", "default t", "bayonet", "m9", "karambit", "bowie", "butterfly", "falchion", "flip", "gut", "huntsman", "shaddow-daggers", "navaja", "stiletto", "talon", "ursus", "gold knife", "css", "outdoor", "canis", "paracord", "skeleton" };
 static const char* skinchanger_gloves[] = { "default", "brokenfang", "bloodhound", "sporty", "slick", "handwrap", "motorcycle", "specialist", "hydra" };
 static const char* skinchanger_weapons[] = { "usp-s", "p2000", "glock", "p250", "five-seven", "tec-10", "cz-75", "duals", "deagle", "revolver", "famas", "galil", "m4a4", "m4a1-s", "ak-47", "sg-553", "aug", "ssg-08", "awp", "scar", "g3sg1", "sawed-off", "m-249", "negev", "mag-7", "xm-1014", "nova", "pp-bizon", "mp5-sd", "mp-7", "mp-9", "mac-10", "p-90", "ump-45" };
 
-ImGuiColorEditFlags no_alpha = ImGuiColorEditFlags_NoTooltip | ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_NoLabel | ImGuiColorEditFlags_NoAlpha | ImGuiColorEditFlags_InputRGB | ImGuiColorEditFlags_Float | ImGuiColorEditFlags_NoDragDrop | ImGuiColorEditFlags_PickerHueBar;
-ImGuiColorEditFlags w_alpha = ImGuiColorEditFlags_AlphaPreviewHalf | ImGuiColorEditFlags_AlphaPreview | ImGuiColorEditFlags_NoTooltip | ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_NoLabel | ImGuiColorEditFlags_AlphaBar | ImGuiColorEditFlags_InputRGB | ImGuiColorEditFlags_Float | ImGuiColorEditFlags_NoDragDrop | ImGuiColorEditFlags_PickerHueBar;
+static const ImGuiColorEditFlags no_alpha = ImGuiColorEditFlags_NoTooltip | ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_NoLabel | ImGuiColorEditFlags_NoAlpha | ImGuiColorEditFlags_InputRGB | ImGuiColorEditFlags_Float | ImGuiColorEditFlags_NoDragDrop | ImGuiColorEditFlags_PickerHueBar;
+static const ImGuiColorEditFlags w_alpha = ImGuiColorEditFlags_AlphaPreviewHalf | ImGuiColorEditFlags_AlphaPreview | ImGuiColorEditFlags_NoTooltip | ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_NoLabel | ImGuiColorEditFlags_AlphaBar | ImGuiColorEditFlags_InputRGB | ImGuiColorEditFlags_Float | ImGuiColorEditFlags_NoDragDrop | ImGuiColorEditFlags_PickerHueBar;
 
 void legitbot() {
     ImGuiStyle& style = ImGui::GetStyle();
@@ -106,7 +106,7 @@ void legitbot() {
                 ImGui::Text(("weapon"));
                 ImGui::Combo("##wwpn", &menu::weapon_selection, "pistol\0heavy pistol\0shotgun\0heavy\0smg\0rifle\0sniper\0auto sniper");
                 
-                auto settings = &aimbot.settings[menu::weapon_selection];
+                auto settings = &c::aimbot::settings[menu::weapon_selection];
 
                 ImGui::Text(("hitboxes"));
                 ImGui::MultiCombo("##hitbox", hitboxes, settings->hitboxes, IM_ARRAYSIZE(settings->hitboxes));
@@ -136,7 +136,7 @@ void legitbot() {
                 for (auto i = 0; i < IM_ARRAYSIZE(choices_copy); i++) {
                     if (menu::weapon_selection != i) {
                         if (ImGui::Selectable(choices_copy[i])) {
-                            aimbot.settings[menu::weapon_selection] = aimbot.settings[i];
+                            c::aimbot::settings[menu::weapon_selection] = c::aimbot::settings[i];
                         }
                     }
                 }
@@ -222,6 +222,11 @@ void visuals() {
                     ImGui::Checkbox(("skeleton"), &c::visuals::skeleton);
                     ImGui::SameLine();
                     ImGui::ColorEdit4(("##skeleton clr"), c::visuals::skeletonesp_clr, no_alpha);
+                    if (c::visuals::skeleton) {
+                        ImGui::Checkbox(("freeze skeleton after death"), &c::visuals::skeleton_freeze_on_death);
+                        if (c::visuals::skeleton_freeze_on_death)
+                            ImGui::SliderFloat(("freeze duration"), &c::visuals::skeleton_freeze_duration, 0.5f, 2.0f, "%.1f s");
+                    }
                 }
 
                 ImGui::PopStyleVar();
@@ -525,7 +530,7 @@ void miscellaneous() {
             if (c::movement::edge_jump) {
                 ImGui::Keybind(("edgejump key"), &c::movement::edge_jump_key, &c::movement::edge_jump_key_s);
             }
-            ImGui::Checkbox(("longjump bind"), &c::movement::long_jump); //https://hackvshack.net/threads/delusional-v2-new-version-update-22-11-2025.9923/post-66987 //too hard to enable edgejump ig vro
+            ImGui::Checkbox(("longjump"), &c::movement::long_jump); //https://hackvshack.net/threads/delusional-v2-new-version-update-22-11-2025.9923/post-66987 //too hard to enable edgejump ig vro
             if (c::movement::long_jump) {
                 ImGui::Keybind(("#lj key"), &c::movement::long_jump_key, &c::movement::long_jump_key_s);
                 ImGui::Checkbox(("force edgejump##1"), &c::movement::long_jump_ej);
@@ -552,7 +557,6 @@ void miscellaneous() {
             ImGui::Checkbox(("auto edgebug"), &c::movement::edge_bug);
             if (c::movement::edge_bug) {
                 ImGui::Keybind(("edgebug key"), &c::movement::edge_bug_key, &c::movement::edge_bug_key_s);
-                ImGui::Text("edgebug type");
                 ImGui::Checkbox(("advanced detection"), &c::movement::edge_bug_strafe);
                 if (c::movement::edge_bug_strafe) {
                     ImGui::Text(("angle limit"));
@@ -580,6 +584,7 @@ void miscellaneous() {
                 ImGui::Text(("ps ticks"));
                 ImGui::SliderInt(("##ps ticks2"), &c::movement::pixel_surf_ticks, 1, 64);
             }
+            ImGui::Checkbox(("pixelsurf fix"), &c::movement::pixel_surf_fix);
 
             ImGui::Checkbox(("fast ladder"), &c::movement::fast_ladder);
             if (c::movement::fast_ladder) {
@@ -595,24 +600,25 @@ void miscellaneous() {
             if (c::movement::fireman) {
                 ImGui::Keybind(("fireman key"), &c::movement::fireman_key, &c::movement::fireman_key_s);
             }
-            ImGui::Checkbox(("air stuck"), &c::movement::air_stuck);
-            if (c::movement::air_stuck) {
-                ImGui::Checkbox(("set view angles"), &c::movement::set_view_angles);
+			ImGui::Checkbox(("air stuck (wall search)"), &c::movement::air_stuck);
+			if (c::movement::air_stuck) {
                 ImGui::Keybind(("air stuck key"), &c::movement::air_stuck_key, &c::movement::air_stuck_key_s);
+                ImGui::Checkbox(("set view angles"), &c::movement::set_view_angles);
                 ImGui::Text(("search radius"));
-                ImGui::SliderFloat(("##searcradius"), &c::movement::wall_reach, 0.01f, 1.f, "%.2f");
-            }
-            ImGui::Checkbox(("delay hop"), &c::movement::delay_hop);
+				ImGui::SliderFloat(("##searcradius"), &c::movement::wall_reach, 0.01f, 1.f, "%.2f");
+			}
+			ImGui::Checkbox(("air stuck"), &c::movement::command_air_stuck);
+			if (c::movement::command_air_stuck)
+				ImGui::Keybind(("air stuck command key"), &c::movement::command_air_stuck_key, &c::movement::command_air_stuck_key_s);
+
+				ImGui::Checkbox(("fake backwards"), &c::movement::fake_backwards);
+					if (c::movement::fake_backwards)
+						ImGui::Keybind(("fake backwards key"), &c::movement::fake_backwards_key, &c::movement::fake_backwards_key_s);
+	            ImGui::Checkbox(("delay hop"), &c::movement::delay_hop);
             if (c::movement::delay_hop) {
                 ImGui::Keybind(("delay hop key"), &c::movement::delay_hop_key, &c::movement::delay_hop_key_s);
                 ImGui::Text(("delay hop ticks"));
                 ImGui::SliderInt(("##ticks to wait"), &c::movement::dh_tick, 1, 8);
-            }
-
-
-            ImGui::Checkbox(("crouchbug"), &c::movement::crouch_bug);
-            if (c::movement::crouch_bug) {
-                ImGui::Keybind(("##crouch bug key"), &c::movement::crouch_bug_key, &c::movement::crouch_bug_key_s);
             }
 
             ImGui::Checkbox(("fast duck"), &c::movement::fastduck);
@@ -861,10 +867,10 @@ void miscellaneous() {
                     c::create_file(buffer);
 
                     //std::stringstream ss;
-                   // ss << "\x08" << " \x08" << "%c" << "delusional" << "\x08" << "\x08 | created config " << (std::string)buffer;
+                   // ss << "\x08" << " \x08" << "%c" << "PONIKO" << "\x08" << "\x08 | created config " << (std::string)buffer;
 
                     if (interfaces::engine->is_in_game()) {
-                        interfaces::chat_element->chatprintf("#delusional#_print_created");
+                        interfaces::chat_element->chatprintf("#PONIKO#_print_created");
                     }
 
                     memset(buffer, 0, sizeof(buffer)); // clear the buffer
@@ -887,16 +893,16 @@ void miscellaneous() {
                             if (i == 0) {
                                 if (config_index == -1) {
                                     if (interfaces::engine->is_in_game()) {
-                                        interfaces::chat_element->chatprintf("#delusional#_print_failed");
+                                        interfaces::chat_element->chatprintf("#PONIKO#_print_failed");
                                     }
                                 }
                                 else {
                                     c::save(config_index);
                                     //std::stringstream ss;
-                                    //ss << "\x08" << " \x08" << "%c" << "delusional" << "\x08" << "\x08 | saved config " << c::configs.at(config_index);
+                                    //ss << "\x08" << " \x08" << "%c" << "PONIKO" << "\x08" << "\x08 | saved config " << c::configs.at(config_index);
 
                                     if (interfaces::engine->is_in_game()) {
-                                        interfaces::chat_element->chatprintf("#delusional#_print_saved");
+                                        interfaces::chat_element->chatprintf("#PONIKO#_print_saved");
                                     }
                                 }
                             }
@@ -907,16 +913,16 @@ void miscellaneous() {
                 if (ImGui::Button("load", ImVec2(-1, 15))) {
                     if (config_index == -1) {
                         if (interfaces::engine->is_in_game()) {
-                            interfaces::chat_element->chatprintf("#delusional#_print_failed");
+                            interfaces::chat_element->chatprintf("#PONIKO#_print_failed");
                         }
                     }
                     else {
                         c::load(config_index);
                         //std::stringstream ss;
-                        //ss << "\x08" << " \x08" << "%c" << "delusional" << "\x08" << "\x08 | loaded config " << c::configs.at(config_index);
+                        //ss << "\x08" << " \x08" << "%c" << "PONIKO" << "\x08" << "\x08 | loaded config " << c::configs.at(config_index);
 
                         if (interfaces::engine->is_in_game()) {
-                            interfaces::chat_element->chatprintf("#delusional#_print_loaded");
+                            interfaces::chat_element->chatprintf("#PONIKO#_print_loaded");
                             features::skins::forcing_update = true;
                         }
                         menu::load_font_index();
@@ -937,21 +943,21 @@ void miscellaneous() {
                             // we check if config is chosen
                             if (config_index == -1) {
                                 if (interfaces::engine->is_in_game()) {
-                                    interfaces::chat_element->chatprintf("#delusional#_print_failed");
+                                    interfaces::chat_element->chatprintf("#PONIKO#_print_failed");
                                 }
                             }
                             else if (i == 0) {
                                 c::load_aimbot(config_index);
 
                                 if (interfaces::engine->is_in_game()) {
-                                    interfaces::chat_element->chatprintf("#delusional#_print_loaded_aimbot");
+                                    interfaces::chat_element->chatprintf("#PONIKO#_print_loaded_aimbot");
                                 }
                             }
                             else if (i == 1) {
                                 c::load_visuals(config_index);
 
                                 if (interfaces::engine->is_in_game()) {
-                                    interfaces::chat_element->chatprintf("#delusional#_print_loaded_visuals");
+                                    interfaces::chat_element->chatprintf("#PONIKO#_print_loaded_visuals");
                                 }
                                 menu::load_font_index();
                                 surface::initialize();
@@ -961,20 +967,20 @@ void miscellaneous() {
                                 c::load_mvm(config_index);
 
                                 if (interfaces::engine->is_in_game()) {
-                                    interfaces::chat_element->chatprintf("#delusional#_print_loaded_mvm");
+                                    interfaces::chat_element->chatprintf("#PONIKO#_print_loaded_mvm");
                                 }
                             }
                             else if (i == 3) {
                                 c::load_indicators(config_index);
 
                                 if (interfaces::engine->is_in_game()) {
-                                    interfaces::chat_element->chatprintf("#delusional#_print_loaded_indicators");
+                                    interfaces::chat_element->chatprintf("#PONIKO#_print_loaded_indicators");
                                 }
                             }
                             else if (i == 4) {
                                 c::load_skins(config_index);
                                 if (interfaces::engine->is_in_game()) {
-                                    interfaces::chat_element->chatprintf("#delusional#_print_loaded_skins");
+                                    interfaces::chat_element->chatprintf("#PONIKO#_print_loaded_skins");
                                     features::skins::forcing_update = true;
                                 }
                             }
@@ -982,7 +988,7 @@ void miscellaneous() {
                                 c::load_misc(config_index);
 
                                 if (interfaces::engine->is_in_game()) {
-                                    interfaces::chat_element->chatprintf("#delusional#_print_loaded_misc");
+                                    interfaces::chat_element->chatprintf("#PONIKO#_print_loaded_misc");
                                 }
                             }
 
@@ -992,7 +998,7 @@ void miscellaneous() {
                     c::update_configs();
 
                     if (interfaces::engine->is_in_game()) {
-                        interfaces::chat_element->chatprintf("#delusional#_print_refreshed");
+                        interfaces::chat_element->chatprintf("#PONIKO#_print_refreshed");
                     }
                 }
                 ImGui::PopItemWidth();
@@ -1014,7 +1020,7 @@ void miscellaneous() {
                 ImGui::EndPopup();
             }
 
-            ImGui::Checkbox(("watermark"), &c::misc::watermark);
+	            ImGui::Checkbox(("PONIKO watermark image"), &c::misc::watermark_image);
             ImGui::Text(("menu accent"));
             ImGui::SameLine( );
             ImGui::ColorEdit4(("##main_theme"), menu::menu_accent, no_alpha);
@@ -1058,32 +1064,16 @@ void miscellaneous() {
             }
             static const char* hitinfo[2] = { "chat", "screen" };
 
-            ImGui::Text(("hit info"));
-            ImGui::MultiCombo(("##hitinfo"), hitinfo, c::misc::misc_hit_info, 2);
-            ImGui::Checkbox(("kill effect"), &c::misc::misc_hitmarker_screen_effect);
+			ImGui::Text(("hit info"));
+			ImGui::MultiCombo(("##hitinfo"), hitinfo, c::misc::misc_hit_info, 2);
+			ImGui::Checkbox("player connection info", &c::misc::misc_player_connection_info);
+			ImGui::Checkbox(("kill effect"), &c::misc::misc_hitmarker_screen_effect);
 
             ImGui::Checkbox(("kill say"), &c::misc::misc_kill_msg);
             if (c::misc::misc_kill_msg) {
                 ImGui::PushItemWidth(200.f);
                 ImGui::InputText("##killsaytext", c::misc::misc_kill_message, IM_ARRAYSIZE(c::misc::misc_kill_message));
             }
-
-            ImGui::Separator();
-
-            ImGui::Checkbox(("auto accept"), &c::misc::autoaccept);
-            ImGui::Checkbox(("reveal ranks"), &c::misc::misc_reveal_ranks);
-            ImGui::Checkbox(("vote revealer"), &c::misc::vote_revealer);
-
-            ImGui::Checkbox(("force matchmaking region"), &c::misc::custom_region);
-            if (c::misc::custom_region) {
-                ImGui::Combo(("##regionselect"), &c::misc::custom_region_selection, data_center_list_names, IM_ARRAYSIZE(data_center_list_names));
-            }
-
-            static std::string* force_relay_cluster_value = *(std::string**)(find_pattern(("steamnetworkingsockets.dll"), ("B8 ? ? ? ? B9 ? ? ? ? 0F 43")) + 1);
-            if (c::misc::custom_region && !interfaces::engine->is_connected() && !interfaces::engine->is_in_game())
-                *force_relay_cluster_value = data_center_list[c::misc::custom_region_selection];
-            else if (!c::misc::custom_region && !interfaces::engine->is_connected() && !interfaces::engine->is_in_game())
-                *force_relay_cluster_value = "";
 
             ImGui::Separator();
 
@@ -1108,11 +1098,11 @@ void miscellaneous() {
             ImGui::Separator();
 
             // it makes no sense to fix that
-            ImGui::Checkbox("scaleform hud", &c::sfui::sfui_on);
+            //ImGui::Checkbox("scaleform hud", &c::sfui::sfui_on);
             ImGui::Checkbox(("music display"), &c::misc::show_spotify_currently_playing);
             if (c::misc::show_spotify_currently_playing) {
                 ImGui::Text(("music player look type"));
-                ImGui::Combo(("##player_type"), &c::misc::player_type, "delusional (og)\0lobotomy");
+                ImGui::Combo(("##player_type"), &c::misc::player_type, "PONIKO (og)\0lobotomy");
                 if (c::misc::player_type == 1) {
                     ImGui::Checkbox(("enable progressbar"), &c::misc::progressbar_enable);
                 }
@@ -1126,9 +1116,57 @@ void miscellaneous() {
             if (c::misc::spectators_list) {
                 ImGui::Checkbox(("show targets"), &c::misc::spectatorlist_show_target);
                 ImGui::Text(("spectator list type"));
-                ImGui::Combo(("##spectype"), &c::misc::spectatorlist_type, "default\0interwebz\0");
-                if (c::misc::spectatorlist_type == 0) {
-                    ImGui::Checkbox(("spectating local player only"), &c::misc::spectator_local);
+	                ImGui::Combo(("##spectype"), &c::misc::spectatorlist_type, "default\0interwebz\0poniko\0");
+	                if (c::misc::spectatorlist_type == 0) {
+	                    ImGui::Checkbox(("spectating local player only"), &c::misc::spectator_local);
+	                }
+                else if (c::misc::spectatorlist_type == 2) {
+                    {
+                        auto& style=c::misc::poniko_style;
+                        ImGui::TextUnformatted("symbol colors (1-8)");
+                        for(int i=0;i<8;++i) {
+                            ImGui::PushID(i);
+                            if(i%4) ImGui::SameLine();
+                            ImGui::ColorEdit3("##poniko_symbol",style.symbols[i],no_alpha);
+                            ImGui::SameLine();
+                            ImGui::Text("%d",i+1);
+                            ImGui::PopID();
+                        }
+                        if(ImGui::Button("use first color for all symbols"))
+                            for(int i=1;i<8;++i) for(int j=0;j<3;++j) style.symbols[i][j]=style.symbols[0][j];
+                        ImGui::TextUnformatted("top line (left / center / right)");
+                        for(int i=0;i<3;++i) {
+                            ImGui::PushID(i+10);
+                            if(i) ImGui::SameLine();
+                            ImGui::ColorEdit3("##poniko_line",style.stripe[i],no_alpha);
+                            ImGui::PopID();
+                        }
+                        ImGui::TextUnformatted("transparency");
+                        ImGui::SliderInt("symbols##pn",&style.symbols_transparency,0,100,"%d%%");
+                        ImGui::SliderInt("top line##pn",&style.stripe_transparency,0,100,"%d%%");
+                        ImGui::SliderInt("header##pn",&style.header_transparency,0,100,"%d%%");
+                        ImGui::SliderInt("name background##pn",&style.rows_transparency,0,100,"%d%%");
+                        if(ImGui::Button("reset poniko style")) style=c::misc::poniko_style_t{};
+                    }
+                    ImGui::ColorEdit3("##poniko_self", c::misc::spectators_list_color_1, no_alpha);
+                    ImGui::SameLine();
+                    ImGui::TextUnformatted("watching you");
+                    ImGui::ColorEdit3("##poniko_other", c::misc::spectators_list_color_2, no_alpha);
+                    ImGui::SameLine();
+                    ImGui::TextUnformatted("other spectators");
+                    if (ImGui::Button("pink / white")) {
+                        auto self = c::misc::spectators_list_color_1;
+                        auto other = c::misc::spectators_list_color_2;
+                        self[0]=1.f; self[1]=105.f/255.f; self[2]=180.f/255.f;
+                        other[0]=other[1]=other[2]=1.f;
+                    }
+                    ImGui::Checkbox("spectating local player only", &c::misc::spectator_local);
+                    ImGui::SliderInt("spectator list width", &c::misc::spectatorlist_w, 150, 500);
+                    if (ImGui::Button("reference size")) c::misc::spectatorlist_w = 150;
+                    if (ImGui::Button("reset poniko position")) {
+                        c::misc::spectatorlist_x = 24;
+                        c::misc::spectatorlist_y = 64;
+                    }
                 }
                 else {
                     ImGui::SliderInt("spectator list width", &c::misc::spectatorlist_w, 195, 500);
@@ -1142,13 +1180,11 @@ void miscellaneous() {
             ImGui::Checkbox(("allow cheat unload (f1 + f2)"), &c::misc::unload_shit);
             ImGui::Checkbox(("mouse fix"), &c::misc::mouse_fix);
             ImGui::Checkbox(("disable movement fix"), &c::movement::movement_fix);
-            ImGui::Checkbox(("pixelsurf fix"), &c::movement::pixel_surf_fix);
 
             ImGui::Checkbox(("discord status"), &c::misc::discord_rpc);
             ImGui::Checkbox(("custom console"), &c::misc::custom_console);
             ImGui::SameLine();
             ImGui::ColorEdit4(("##custom console"), c::misc::custom_console_clr, w_alpha);
-            ImGui::Checkbox(("unlock inventory"), &c::misc::unlock_inventory);
             if (ImGui::Button("unlock hidden cvars")) {
                 static bool did_unlock = false;
                 if (!did_unlock) {
@@ -1570,7 +1606,7 @@ void font() {
             if (ImGui::Button("reload fonts")) {
 
                 if (interfaces::engine->is_in_game()) {
-                    interfaces::chat_element->chatprintf("#delusional#_print_reloaded");
+                    interfaces::chat_element->chatprintf("#PONIKO#_print_reloaded");
                 }
                 menu::fonts_initialized = true;
                 menu::load_font_index();
@@ -1709,6 +1745,9 @@ void skins() {
                 ImGui::Text(("wear"));
                 ImGui::Combo(("##knifecondition"), &c::skins::knife_changer_wear, "factory-new\0minimal-wear\0field-tested\0well-worn\0battle-scarred");
 
+                ImGui::Text(("seed"));
+                ImGui::InputInt("##knifeseed", &c::skins::knife_changer_seed, 0, 0);
+
                 ImGui::Checkbox(("custom color"), &c::skins::skin_custom_clr);
                 if (c::skins::skin_custom_clr) {
                     ImGui::SameLine(group_w - 20);
@@ -1772,12 +1811,15 @@ void skins() {
 
                 ImGui::Text(("search skin"));
                 filter.Draw("##filter_skin_gloves");
+
                 ImGui::Text(("wear"));
                 ImGui::Combo("##gloveswear", &c::skins::gloves_wear, "factory-new\0minimal-wear\0field-tested\0well-worn\0battle-scarred");
 
+                ImGui::Text(("seed"));
+                ImGui::InputInt("##glovesseed", &c::skins::gloves_seed, 0, 0);
                 break;
             case 2:
-                auto settings = &features::skins::weapon_skin[c::skins::weapon_model];
+                auto settings = &c::skins::weapon_skin[c::skins::weapon_model];
 
                 ImGui::Text(("weapon skin"));
                 ImGui::ListBoxHeader("##weaponskin", ImVec2(-1, 200)); {
@@ -1816,6 +1858,9 @@ void skins() {
                 ImGui::Text(("wear"));
                 ImGui::Combo(("##weaponcondition"), &settings->wear, "factory-new\0minimal-wear\0field-tested\0well-worn\0battle-scarred");
 
+                ImGui::Text(("seed"));
+                ImGui::InputInt(("##weaponseed"), &settings->seed, 0, 0);
+
                 ImGui::Checkbox(("custom color"), &settings->wpn_skin_custom_clr);
                 if (settings->wpn_skin_custom_clr) {
                     ImGui::SameLine(group_w - 20);
@@ -1833,10 +1878,10 @@ void skins() {
                 features::misc::notify(("force updated"), color(255, 255, 255, 255));
                 std::stringstream ss;
 
-                ss << "\x08" << " \x08" << "%c" << "delusional" << "\x08" << "\x08 | force updated";
+                ss << "\x08" << " \x08" << "%c" << "PONIKO" << "\x08" << "\x08 | force updated";
 
                 if (interfaces::engine->is_in_game()) {
-                    interfaces::chat_element->chatprintf("#delusional#_print_updated_hud");
+                    interfaces::chat_element->chatprintf("#PONIKO#_print_updated_hud");
                     features::skins::forcing_update = true;
                 }
             }
@@ -1923,19 +1968,36 @@ void rec() {
     ImGui::Columns(1);
 }
 
+void demos() {
+    ImGui::BeginChild("demos.main", ImVec2{}, true, ImGuiWindowFlags_MenuBar);
+    if (ImGui::BeginMenuBar()) {
+        ImGui::TextUnformatted("demos");
+        ImGui::EndMenuBar();
+    }
+    features::demo_recorder::draw();
+    ImGui::Separator();
+    features::kill_sound::draw();
+    ImGui::EndChild();
+}
+
+void servers() {
+    ImGui::BeginChild("servers.main", ImVec2{}, true, ImGuiWindowFlags_MenuBar);
+    if (ImGui::BeginMenuBar()) {
+        ImGui::TextUnformatted("servers");
+        ImGui::EndMenuBar();
+    }
+	features::server_browser::draw();
+	ImGui::EndChild();
+}
+
 bool prev_state;
 bool is_opening;
 bool is_closing;
 float progress = 0.f;
 
 void menu::render() {
-    auto& style = ImGui::GetStyle();
-    ImGuiIO& io = ImGui::GetIO();
-    float delta_time = io.DeltaTime;
-    ImVec2 target_size;
-
-    auto flags = ImGuiWindowFlags_::ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_::ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_::ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_::ImGuiWindowFlags_NoScrollWithMouse;
-    const ImVec2 s = io.DisplaySize;
+    const auto& style = ImGui::GetStyle();
+    const ImGuiIO& io = ImGui::GetIO();
 
     //animation (ass tbh)
     if (menu::open != prev_state) {
@@ -1946,7 +2008,7 @@ void menu::render() {
     float target_progress = menu::open ? 1.0f : 0.0f;
     ImVec2 target = menu::open ? ImVec2(550, 427) : ImVec2(0, 0);
 
-    float lerp_factor = 1.0f - std::exp(-15.f * delta_time);
+    float lerp_factor = 1.0f - std::exp(-15.f * io.DeltaTime);
     progress += (target_progress - progress) * lerp_factor;
 
     current_size.x += (target.x - current_size.x) * lerp_factor;
@@ -1976,7 +2038,7 @@ void menu::render() {
     ImGui::PushStyleColor(ImGuiCol_DragDropTarget, ImVec4(menu::menu_accent[0], menu::menu_accent[1], menu::menu_accent[2], 1.f));
     ImGui::PushStyleColor(ImGuiCol_ScrollbarGrab, ImVec4(menu::menu_accent[0], menu::menu_accent[1], menu::menu_accent[2], 1.f));
 
-    ImGui::SetNextWindowPos(ImVec2(s.x * 0.5f, s.y * 0.5f), ImGuiCond_Once, ImVec2(0.5f, 0.5f));
+    ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x * 0.5f, io.DisplaySize.y * 0.5f), ImGuiCond_Once, ImVec2(0.5f, 0.5f));
     ImGui::SetNextWindowSize(current_size, ImGuiCond_Always);
 
     ImGui::Begin(("menu"), &menu::open, ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoScrollbar); {
@@ -1998,10 +2060,11 @@ void menu::render() {
             ctab{ "miscellaneous", &miscellaneous },
             ctab{ "fonts", &font },
             ctab{ "skins", &skins },
-            ctab{ "mr", &rec },
+            ctab{ "demos", &demos },
+            ctab{ "servers", &servers },
         };
 
-        render_tab("main_tabs", tabs, 6U, &main_tab, style.Colors[ImGuiCol_TabHovered]);
+        render_tab("main_tabs", tabs, 7U, &main_tab, style.Colors[ImGuiCol_TabHovered]);
 
         ImGui::End();
     }

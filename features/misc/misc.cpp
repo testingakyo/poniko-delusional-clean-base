@@ -5,14 +5,75 @@
 #include "../../features/visuals/visuals.hpp"
 #include "../../sdk/sdk.hpp"
 
-void features::misc::draw( ) {
-	const auto stay_time = 4.f;
-	const auto fade_time = 0.6f;
+void features::misc::update_player_connection_info() {
+	static std::string slot_names[65];
+	static bool tracker_initialized = false;
+	static float last_scan_time = 0.f;
 
-	for (auto i = 0; i < features::misc::notify_list.size(); i++) {
-		if (features::misc::notify_list.empty())
+	if (!c::misc::misc_player_connection_info || !interfaces::engine ||
+		!interfaces::engine->is_in_game() || !interfaces::engine->is_connected()) {
+		tracker_initialized = false;
+		for (auto& name : slot_names)
+			name.clear();
+		return;
+	}
+
+	if (tracker_initialized && interfaces::globals->realtime - last_scan_time < 0.1f)
+		return;
+
+	last_scan_time = interfaces::globals->realtime;
+
+	const int max_clients = std::clamp(interfaces::globals->max_clients, 1, 64);
+	std::string current_names[65];
+	for (int index = 1; index <= max_clients; ++index) {
+		player_info_t info{};
+		interfaces::engine->get_player_info(index, &info);
+		if (info.name[0] != '\0' && info.userid > 0)
+			current_names[index] = info.name;
+	}
+
+	if (!tracker_initialized) {
+		for (int index = 1; index <= max_clients; ++index)
+			slot_names[index] = current_names[index];
+		tracker_initialized = true;
+		return;
+	}
+
+	for (int index = 1; index <= max_clients; ++index) {
+		const bool was_connected = !slot_names[index].empty();
+		const bool is_connected = !current_names[index].empty();
+		if (was_connected == is_connected && (!was_connected || slot_names[index] == current_names[index]))
 			continue;
 
+		if (was_connected) {
+			connection_notify_list.emplace_back(
+				"player disconnected: " + slot_names[index],
+				color(255, 150, 150, 255));
+		}
+		if (is_connected) {
+			connection_notify_list.emplace_back(
+				"player connected: " + current_names[index],
+				color(120, 255, 120, 255));
+		}
+		slot_names[index] = current_names[index];
+	}
+}
+
+void features::misc::draw( ) {
+	static const auto stay_time = 4.f;
+	static const auto fade_time = 0.6f;
+	features::misc::update_player_connection_info();
+
+	if (features::misc::notify_list.empty() && features::misc::connection_notify_list.empty())
+		return;
+
+	if (!interfaces::engine->is_in_game() || !interfaces::engine->is_connected()) {
+		features::misc::notify_list.clear();
+		features::misc::connection_notify_list.clear();
+		return;
+	}
+
+	for (auto i = 0; i < features::misc::notify_list.size(); i++) {
 		notify_t notify = features::misc::notify_list[i];
 
 		float elapsed_time = interfaces::globals->cur_time - (notify.time + stay_time);
@@ -25,11 +86,31 @@ void features::misc::draw( ) {
 			continue;
 		}
 
-
-
 		ImGui::PushFont(fonts::logs_font_flag);
 		ImGui::GetForegroundDrawList()->AddText(ImVec2(5 + 1, 5 + (i * 15) + 1), ImColor(0, 0, 0, fade_alpha), notify.text.c_str());
 		ImGui::GetForegroundDrawList()->AddText(ImVec2(5, 5 + (i * 15)), ImColor(notify._color.r, notify._color.g, notify._color.b, fade_alpha), notify.text.c_str());
+		ImGui::PopFont();
+	}
+
+	for (auto i = 0; i < features::misc::connection_notify_list.size(); i++) {
+		notify_t notify = features::misc::connection_notify_list[i];
+
+		float elapsed_time = interfaces::globals->cur_time - (notify.time + stay_time);
+		int fade_alpha = static_cast<int>(255.f - (elapsed_time / fade_time) * 255.f);
+		fade_alpha = std::clamp(fade_alpha, 0, 255);
+
+		if (fade_alpha <= 0) {
+			features::misc::connection_notify_list.erase(features::misc::connection_notify_list.begin() + i);
+			i--;
+			continue;
+		}
+
+		ImGui::PushFont(fonts::logs_font_flag);
+		const ImVec2 text_size = ImGui::CalcTextSize(notify.text.c_str());
+		const float x = ImGui::GetIO().DisplaySize.x - text_size.x - 10.f;
+		const float y = 8.f + (i * 17.f);
+		ImGui::GetForegroundDrawList()->AddText(ImVec2(x + 1.f, y + 1.f), ImColor(0, 0, 0, fade_alpha), notify.text.c_str());
+		ImGui::GetForegroundDrawList()->AddText(ImVec2(x, y), ImColor(notify._color.r, notify._color.g, notify._color.b, fade_alpha), notify.text.c_str());
 		ImGui::PopFont();
 	}
 }
@@ -181,10 +262,13 @@ void features::misc::spectators_list_iwebz() {
 	}
 }
 
-void features::misc::spectators_list() {
-	if (!c::misc::spectators_list || !interfaces::engine->is_in_game())
-		return;
+#include "poniko.inl"
 
+void features::misc::spectators_list() {
+	if (!interfaces::engine || !interfaces::engine->is_in_game()) poniko_ui::second_title=false;
+	if (!c::misc::spectators_list) return;
+	if (c::misc::spectatorlist_type == 2) { poniko_ui::show(); return; }
+	if (!interfaces::engine->is_in_game()) return;
 	if (c::misc::spectatorlist_type == 0) {
 		int x, y;
 		int height = 0;
@@ -225,23 +309,26 @@ void features::misc::spectators_list() {
 			}
 
 			int y = 5;
-			if (c::misc::watermark) {
-				y += 6 + 19;
-			}
-			if (c::misc::show_spotify_currently_playing && c::misc::player_type == 0) {
-				y += 15;
-			}
-			if (c::misc::show_spotify_currently_playing && c::misc::player_type == 1) {
-				const int progressbar = mplayer.thumb && c::misc::progressbar_enable ? 10 : 0;
-				int size;
-				if (mplayer.Title == "" && mplayer.Artist == "" && !mplayer.thumb)
-					size = 0;
-				else if (mplayer.Title == "" && !mplayer.thumb)
-					size = 18; // 6 + 12
-				else
-					size = 30;
 
-				y += 6 + size + progressbar;
+			if (c::misc::watermark) {
+				if (c::misc::show_spotify_currently_playing && c::misc::player_type == 0)
+					y = 45;
+				else if (c::misc::show_spotify_currently_playing && c::misc::player_type == 1)
+					if (c::misc::progressbar_enable)
+						y = 77;
+					else
+						y = 68;
+				else
+					y = 30;
+			}
+			else if (c::misc::show_spotify_currently_playing && c::misc::player_type == 0) {
+				y = 20;
+			}
+			else if (c::misc::show_spotify_currently_playing && c::misc::player_type == 1) {
+				if (c::misc::progressbar_enable)
+					y = 52;
+				else
+					y = 43;
 			}
 
 			ImColor spec_clr = ImColor(c::misc::spectators_list_color_2[0], c::misc::spectators_list_color_2[1], c::misc::spectators_list_color_2[2]);
@@ -336,22 +423,6 @@ void features::misc::kz_practice_logic(c_usercmd* cmd) {
 void features::misc::kz_practice() {
 	if (!c::misc::practice_window )
 		return;
-
-}
-
-void features::misc::reveal_server_ranks(c_usercmd * cmd) {
-	if (!c::misc::misc_reveal_ranks || !interfaces::engine->is_in_game())
-		return;
-
-	if (cmd->buttons & in_score)
-		interfaces::client->dispatch_user_message(50, 0, 0, nullptr);
-}
-
-void features::misc::thirdperson() {
-
-}
-
-void features::misc::reset_thirdperson() {
 
 }
 
@@ -472,11 +543,6 @@ void features::misc::fix_mouse_delta(c_usercmd* cmd) {
 	}
 
 	delta_viewangles = cmd->view_angles;
-}
-
-void features::misc::radaringame(player_t* p) {
-	
-
 }
 
 void apply_clan_tag(const char* tag, const char* name) {
@@ -696,7 +762,11 @@ void features::misc::kill_say(i_game_event* event) {
 	if (!interfaces::engine->is_connected() || !interfaces::engine->is_in_game())
 		return;
 
-	if (!g::local || !g::local->is_alive())
+	// Already dispatched once by the player_death handler, independent of chat.
+    if (event && !strcmp(event->get_name(), "player_death"))
+        poniko_ui::on_death(event->get_int("attacker"),event->get_int("userid"));
+
+    if (!g::local || !g::local->is_alive())
 		return;
 
 	auto event_name = fnv::hash(event->get_name());

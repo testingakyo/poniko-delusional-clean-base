@@ -1,14 +1,13 @@
 #include "config.hpp"
-#include <urlmon.h>    
+
 #include <filesystem>
 #include <fstream>
+
 #include "../menu.hpp"
 #include "../../utils/xor.hpp"
 #include "../../features/movement/movement.hpp"
-#include "../../features/aimbot/aimbot.hpp"
-#include "../../features/skins/skins.hpp"
 
-static std::string path = "C:/delusional/config/";
+static std::string path = "C:/PONIKO/config/";
 
 template <typename T>
 static void read_value(const nlohmann::json& src, T& dest) {
@@ -30,16 +29,12 @@ static void write_value(nlohmann::json& dest, const T& src) {
 }
 
 namespace c {
-	aimbot_c* aimbob = &::aimbot; // meh
-	static const char* group_names[8] = { "pistol", "heavy pistol", "shotgun", "heavy", "smg", "rifle", "sniper", "auto sniper" };
-	static const char* skinchanger_group_names[] = { "usp-s", "p2000", "glock", "p250", "five-seven", "tec-10", "cz-75", "duals", "deagle", "revolver", "famas", "galil", "m4a4", "m4a1-s", "ak-47", "sg-553", "aug", "ssg-08", "awp", "scar", "g3sg1", "sawed-off", "m-249", "negev", "mag-7", "xm-1014", "nova", "pp-bizon", "mp5-sd", "mp-7", "mp-9", "mac-10", "p-90", "ump-45" };
-
 	void create_directory() {
-		directory = "C:/delusional";
+		directory = "C:/PONIKO";
 		if (!std::filesystem::exists(directory))
 			std::filesystem::create_directory(directory);
 
-		directory_path = "C:/delusional/config";
+		directory_path = "C:/PONIKO/config";
 		if (!std::filesystem::exists(directory_path))
 			std::filesystem::create_directory(directory_path);
 		else
@@ -114,7 +109,7 @@ namespace c {
 		write_value(json[xs("skins")][xs("weapon_endable")], skins::weapon_endable);
 
 		for (int i = 0; i < IM_ARRAYSIZE(skinchanger_group_names); i++) {
-			auto settings = &features::skins::weapon_skin[i];
+			auto settings = &c::skins::weapon_skin[i];
 
 			write_value(json[xs("skins")][xs(skinchanger_group_names[i])][xs("wear")], settings->wear);
 			write_value(json[xs("skins")][xs(skinchanger_group_names[i])][xs("vector_paint_kit")], settings->vector_paint_kit);
@@ -162,9 +157,6 @@ namespace c {
 		write_value(json[xs("movement")][xs("mini_jump_key")], movement::mini_jump_key);
 		write_value(json[xs("movement")][xs("jump_bug")], movement::jump_bug);
 		write_value(json[xs("movement")][xs("jump_bug_key")], movement::jump_bug_key);
-		write_value(json[xs("movement")][xs("crouch_bug")], movement::crouch_bug);
-		write_value(json[xs("movement")][xs("crouch_bug_key")], movement::crouch_bug_key);
-		write_value(json[xs("movement")][xs("crouch_bug_key_s")], movement::crouch_bug_key_s);
 		write_value(json[xs("movement")][xs("edge_bug_priority")], movement::edge_bug_priority);
 		write_value(json[xs("movement")][xs("edge_bug")], movement::edge_bug);
 		write_value(json[xs("movement")][xs("visualize_edge_bug")], movement::visualize_edge_bug);
@@ -291,8 +283,8 @@ namespace c {
 		write_value(json[xs("movement")][xs("key_strokes")], movement::key_strokes);
 		write_value(json[xs("movement")][xs("key_strokes_position")], movement::key_strokes_position);
 		write_value(json[xs("misc")][xs("watermark")], misc::watermark);
+		write_value(json[xs("misc")][xs("watermark_image")], misc::watermark_image);
 		write_value(json[xs("misc")][xs("unload_shit")], misc::unload_shit);
-		write_value(json[xs("misc")][xs("unlock_inventory")], misc::unlock_inventory);
 		write_value(json[xs("misc")][xs("show_spotify_currently_playing")], misc::show_spotify_currently_playing);
 		write_value(json[xs("misc")][xs("progressbar_enable")], misc::progressbar_enable);
 		write_value(json[xs("misc")][xs("player_type")], misc::player_type);
@@ -330,6 +322,19 @@ namespace c {
 		write_value(json[xs("misc")][xs("spectators_list_clr_2[0]")], misc::spectators_list_clr_2[0]);
 		write_value(json[xs("misc")][xs("spectators_list_clr_2[1]")], misc::spectators_list_clr_2[1]);
 		write_value(json[xs("misc")][xs("spectators_list_clr_2[2]")], misc::spectators_list_clr_2[2]);
+		write_value(json[xs("misc")][xs("kill_sound_enabled")], misc::kill_sound_enabled);
+		write_value(json[xs("misc")][xs("kill_sound_volume")], misc::kill_sound_volume);
+		write_value(json[xs("misc")][xs("auto_demo_recorder")], misc::auto_demo_recorder);
+		{
+			auto& style = misc::poniko_style;
+			auto& data = json[xs("misc")][xs("poniko_style")];
+			write_value(data[xs("symbols_transparency")], style.symbols_transparency);
+			write_value(data[xs("stripe_transparency")], style.stripe_transparency);
+			write_value(data[xs("header_transparency")], style.header_transparency);
+			write_value(data[xs("rows_transparency")], style.rows_transparency);
+			for (int i = 0; i < 9; ++i) for (int j = 0; j < 3; ++j) write_value(data[xs("symbols")][i][j], style.symbols[i][j]);
+			for (int i = 0; i < 3; ++i) for (int j = 0; j < 3; ++j) write_value(data[xs("stripe")][i][j], style.stripe[i][j]);
+		}
 		write_value(json[xs("misc")][xs("spectatorlist_w")], misc::spectatorlist_w);
 		write_value(json[xs("misc")][xs("spectatorlist_x")], misc::spectatorlist_x);
 		write_value(json[xs("misc")][xs("spectatorlist_y")], misc::spectatorlist_y);
@@ -357,7 +362,6 @@ namespace c {
 		write_value(json[xs("misc")][xs("jumpstats")], misc::jumpstats);
 		write_value(json[xs("misc")][xs("jumpstats_show_clr_fail")], misc::jumpstats_show_clr_fail);
 		write_value(json[xs("misc")][xs("jumpstats_show_fail")], misc::jumpstats_show_fail);
-		write_value(json[xs("misc")][xs("misc_reveal_ranks")], misc::misc_reveal_ranks);
 		write_value(json[xs("misc")][xs("misc_hitmarker_sound_type")], misc::misc_hitmarker_sound_type);
 		write_value(json[xs("misc")][xs("freecam")], misc::freecam);
 		write_value(json[xs("misc")][xs("freecam_key")], misc::freecam_key);
@@ -399,6 +403,8 @@ namespace c {
 		write_value(json[xs("visuals")][xs("health_color[0]")], visuals::health_color[0]);
 		write_value(json[xs("visuals")][xs("health_color[1]")], visuals::health_color[1]);
 		write_value(json[xs("visuals")][xs("health_color[2]")], visuals::health_color[2]);
+		write_value(json[xs("visuals")][xs("skeleton_freeze_on_death")], visuals::skeleton_freeze_on_death);
+		write_value(json[xs("visuals")][xs("skeleton_freeze_duration")], visuals::skeleton_freeze_duration);
 		write_value(json[xs("visuals")][xs("skeleton")], visuals::skeleton);
 		write_value(json[xs("visuals")][xs("skeleton_last")], visuals::skeleton_last);
 		write_value(json[xs("visuals")][xs("skeleton_last_clr[0]")], visuals::skeleton_last_clr[0]);
@@ -516,7 +522,7 @@ namespace c {
 		write_value(json[xs("aimbot")][xs("non_sticky_aimbot")], aimbot::non_sticky_aimbot);
 
 		for (int i = 0; i < IM_ARRAYSIZE(group_names); i++) {
-			auto settings = &aimbob->settings[i];
+			auto settings = &c::aimbot::settings[i];
 
 			write_value(json[xs("aimbot")][xs(group_names[i])][xs("fov")], settings->fov);
 			write_value(json[xs("aimbot")][xs(group_names[i])][xs("silent")], settings->silent);
@@ -596,7 +602,6 @@ namespace c {
 		write_value(json[xs("visuals")][xs("flashalpha")], visuals::flashalpha);
 		write_value(json[xs("visuals")][xs("change_flashalpha")], visuals::change_flashalpha);
 		write_value(json[xs("visuals")][xs("nosmoke")], visuals::nosmoke);
-		write_value(json[xs("misc")][xs("autoaccept")], misc::autoaccept);
 		write_value(json[xs("visuals")][xs("trails_clr1[0]")], visuals::trails_clr1[0]);
 		write_value(json[xs("visuals")][xs("trails_clr1[1]")], visuals::trails_clr1[1]);
 		write_value(json[xs("visuals")][xs("trails_clr1[2]")], visuals::trails_clr1[2]);
@@ -614,9 +619,9 @@ namespace c {
 		write_value(json[xs("movement")][xs("indicators_position")], movement::indicators_position);
 		write_value(json[xs("movement")][xs("indicators_gap")], movement::indicators_gap);
 		write_value(json[xs("misc")][xs("menu_key")], misc::menu_key);
-		write_value(json[xs("misc")][xs("vote_revealer")], misc::vote_revealer);
 		write_value(json[xs("misc")][xs("misc_hit_info[0]")], misc::misc_hit_info[0]);
 		write_value(json[xs("misc")][xs("misc_hit_info[1]")], misc::misc_hit_info[1]);
+		write_value(json[xs("misc")][xs("misc_player_connection_info")], misc::misc_player_connection_info);
 		write_value(json[xs("visuals")][xs("visuals_flags[0]")], visuals::visuals_flags[0]);
 		write_value(json[xs("visuals")][xs("visuals_flags[1]")], visuals::visuals_flags[1]);
 		write_value(json[xs("visuals")][xs("visuals_flags[2]")], visuals::visuals_flags[2]);
@@ -628,10 +633,16 @@ namespace c {
 		write_value(json[xs("visuals")][xs("removals[2]")], visuals::removals[2]);
 
 		write_value(json[xs("movement")][xs("auto_align")], movement::auto_align);
-		write_value(json[xs("movement")][xs("air_stuck")], movement::air_stuck);
-		write_value(json[xs("movement")][xs("air_stuck_key")], movement::air_stuck_key);
-		write_value(json[xs("movement")][xs("air_stuck_key_s")], movement::air_stuck_key_s);
-		write_value(json[xs("movement")][xs("set_view_angles")], movement::set_view_angles);
+			write_value(json[xs("movement")][xs("air_stuck")], movement::air_stuck);
+			write_value(json[xs("movement")][xs("air_stuck_key")], movement::air_stuck_key);
+			write_value(json[xs("movement")][xs("air_stuck_key_s")], movement::air_stuck_key_s);
+			write_value(json[xs("movement")][xs("command_air_stuck")], movement::command_air_stuck);
+			write_value(json[xs("movement")][xs("command_air_stuck_key")], movement::command_air_stuck_key);
+			write_value(json[xs("movement")][xs("command_air_stuck_key_s")], movement::command_air_stuck_key_s);
+			write_value(json[xs("movement")][xs("fake_backwards")], movement::fake_backwards);
+			write_value(json[xs("movement")][xs("fake_backwards_key")], movement::fake_backwards_key);
+			write_value(json[xs("movement")][xs("fake_backwards_key_s")], movement::fake_backwards_key_s);
+			write_value(json[xs("movement")][xs("set_view_angles")], movement::set_view_angles);
 		write_value(json[xs("movement")][xs("wall_reach")], movement::wall_reach);
 		write_value(json[xs("movement")][xs("pixel_surf")], movement::pixel_surf);
 		write_value(json[xs("movement")][xs("adjust_view")], movement::adjust_view);
@@ -921,7 +932,7 @@ namespace c {
 			read_value(json[xs("skins")][xs("weapon_endable")], skins::weapon_endable);
 
 			for (int i = 0; i < IM_ARRAYSIZE(skinchanger_group_names); i++) {
-				auto settings = &features::skins::weapon_skin[i];
+				auto settings = &c::skins::weapon_skin[i];
 
 				read_value(json[xs("skins")][xs(skinchanger_group_names[i])][xs("wear")], settings->wear);
 				read_value(json[xs("skins")][xs(skinchanger_group_names[i])][xs("vector_paint_kit")], settings->vector_paint_kit);
@@ -969,9 +980,6 @@ namespace c {
 			read_value(json[xs("movement")][xs("mini_jump_key")], movement::mini_jump_key);
 			read_value(json[xs("movement")][xs("jump_bug")], movement::jump_bug);
 			read_value(json[xs("movement")][xs("jump_bug_key")], movement::jump_bug_key);
-			read_value(json[xs("movement")][xs("crouch_bug")], movement::crouch_bug);
-			read_value(json[xs("movement")][xs("crouch_bug_key")], movement::crouch_bug_key);
-			read_value(json[xs("movement")][xs("crouch_bug_key_s")], movement::crouch_bug_key_s);
 			read_value(json[xs("movement")][xs("edge_bug_priority")], movement::edge_bug_priority);
 			read_value(json[xs("movement")][xs("edge_bug")], movement::edge_bug);
 			read_value(json[xs("movement")][xs("visualize_edge_bug")], movement::visualize_edge_bug);
@@ -1101,8 +1109,8 @@ namespace c {
 			read_value(json[xs("movement")][xs("indicators_position")], movement::indicators_position);
 			read_value(json[xs("movement")][xs("indicators_gap")], movement::indicators_gap);
 			read_value(json[xs("misc")][xs("watermark")], misc::watermark);
+			read_value(json[xs("misc")][xs("watermark_image")], misc::watermark_image);
 			read_value(json[xs("misc")][xs("unload_shit")], misc::unload_shit);
-			read_value(json[xs("misc")][xs("unlock_inventory")], misc::unlock_inventory);
 			read_value(json[xs("misc")][xs("show_spotify_currently_playing")], misc::show_spotify_currently_playing);
 			read_value(json[xs("misc")][xs("progressbar_enable")], misc::progressbar_enable);
 			read_value(json[xs("misc")][xs("player_type")], misc::player_type);
@@ -1121,6 +1129,17 @@ namespace c {
 			read_value(json[xs("misc")][xs("movement_rec_keyclearrecord")], misc::movement_rec_keyclearrecord);
 			read_value(json[xs("misc")][xs("spectators_list")], misc::spectators_list);
 			read_value(json[xs("misc")][xs("spectatorlist_type")], misc::spectatorlist_type);
+			{
+				auto& style = misc::poniko_style;
+				auto& data = json[xs("misc")][xs("poniko_style")];
+				style = misc::poniko_style_t{};
+				read_value(data[xs("symbols_transparency")], style.symbols_transparency);
+				read_value(data[xs("stripe_transparency")], style.stripe_transparency);
+				read_value(data[xs("header_transparency")], style.header_transparency);
+				read_value(data[xs("rows_transparency")], style.rows_transparency);
+				for(int i=0;i<9;++i) for(int j=0;j<3;++j) read_value(data[xs("symbols")][i][j], style.symbols[i][j]);
+				for(int i=0;i<3;++i) for(int j=0;j<3;++j) read_value(data[xs("stripe")][i][j], style.stripe[i][j]);
+			}
 			read_value(json[xs("misc")][xs("spectator_local")], misc::spectator_local);
 			read_value(json[xs("misc")][xs("spectatorlist_w")], misc::spectatorlist_w);
 			read_value(json[xs("misc")][xs("spectatorlist_x")], misc::spectatorlist_x);
@@ -1167,8 +1186,10 @@ namespace c {
 			read_value(json[xs("misc")][xs("jumpstats")], misc::jumpstats);
 			read_value(json[xs("misc")][xs("jumpstats_show_clr_fail")], misc::jumpstats_show_clr_fail);
 			read_value(json[xs("misc")][xs("jumpstats_show_fail")], misc::jumpstats_show_fail);
-			read_value(json[xs("misc")][xs("misc_reveal_ranks")], misc::misc_reveal_ranks);
 			read_value(json[xs("misc")][xs("misc_hitmarker_sound_type")], misc::misc_hitmarker_sound_type);
+			read_value(json[xs("misc")][xs("kill_sound_enabled")], misc::kill_sound_enabled);
+			read_value(json[xs("misc")][xs("kill_sound_volume")], misc::kill_sound_volume);
+			read_value(json[xs("misc")][xs("auto_demo_recorder")], misc::auto_demo_recorder);
 			read_value(json[xs("misc")][xs("freecam")], misc::freecam);
 			read_value(json[xs("misc")][xs("freecam_key")], misc::freecam_key);
 			read_value(json[xs("misc")][xs("discord_rpc")], misc::discord_rpc);
@@ -1210,6 +1231,8 @@ namespace c {
 			read_value(json[xs("visuals")][xs("player_weapon_type[0]")], visuals::player_weapon_type[0]);
 			read_value(json[xs("visuals")][xs("player_weapon_type[1]")], visuals::player_weapon_type[1]);			
 			read_value(json[xs("visuals")][xs("skeleton")], visuals::skeleton);
+			read_value(json[xs("visuals")][xs("skeleton_freeze_on_death")], visuals::skeleton_freeze_on_death);
+			read_value(json[xs("visuals")][xs("skeleton_freeze_duration")], visuals::skeleton_freeze_duration);
 			read_value(json[xs("visuals")][xs("skeleton_last_clr[0]")], visuals::skeleton_last_clr[0]);
 			read_value(json[xs("visuals")][xs("skeleton_last_clr[1]")], visuals::skeleton_last_clr[1]);
 			read_value(json[xs("visuals")][xs("skeleton_last_clr[2]")], visuals::skeleton_last_clr[2]);
@@ -1328,7 +1351,7 @@ namespace c {
 			read_value(json[xs("aimbot")][xs("non_sticky_aimbot")], aimbot::non_sticky_aimbot);
 
 			for (int i = 0; i < IM_ARRAYSIZE(group_names); i++) {
-				auto settings = &aimbob->settings[i];
+				auto settings = &c::aimbot::settings[i];
 
 				read_value(json[xs("aimbot")][xs(group_names[i])][xs("fov")], settings->fov);
 				read_value(json[xs("aimbot")][xs(group_names[i])][xs("silent")], settings->silent);
@@ -1408,7 +1431,6 @@ namespace c {
 			read_value(json[xs("visuals")][xs("flashalpha")], visuals::flashalpha);
 			read_value(json[xs("visuals")][xs("change_flashalpha")], visuals::change_flashalpha);
 			read_value(json[xs("visuals")][xs("nosmoke")], visuals::nosmoke);
-			read_value(json[xs("misc")][xs("autoaccept")], misc::autoaccept);
 			read_value(json[xs("visuals")][xs("trails_clr1[0]")], visuals::trails_clr1[0]);
 			read_value(json[xs("visuals")][xs("trails_clr1[1]")], visuals::trails_clr1[1]);
 			read_value(json[xs("visuals")][xs("trails_clr1[2]")], visuals::trails_clr1[2]);
@@ -1423,10 +1445,10 @@ namespace c {
 			read_value(json[xs("visuals")][xs("world_color[2]")], visuals::world_color[2]);
 			read_value(json[xs("visuals")][xs("world_color[3]")], visuals::world_color[3]);
 			read_value(json[xs("visuals")][xs("trails")], visuals::trails);
-			read_value(json[xs("misc")][xs("menu_key")], misc::menu_key);
-			read_value(json[xs("misc")][xs("vote_revealer")], misc::vote_revealer);
-			read_value(json[xs("misc")][xs("misc_hit_info[0]")], misc::misc_hit_info[0]);
-			read_value(json[xs("misc")][xs("misc_hit_info[1]")], misc::misc_hit_info[1]);
+				read_value(json[xs("misc")][xs("menu_key")], misc::menu_key);
+				read_value(json[xs("misc")][xs("misc_hit_info[0]")], misc::misc_hit_info[0]);
+				read_value(json[xs("misc")][xs("misc_hit_info[1]")], misc::misc_hit_info[1]);
+				read_value(json[xs("misc")][xs("misc_player_connection_info")], misc::misc_player_connection_info);
 		    read_value(json[xs("visuals")][xs("visuals_flags[0]")], visuals::visuals_flags[0]);
 			read_value(json[xs("visuals")][xs("visuals_flags[1]")], visuals::visuals_flags[1]);
 			read_value(json[xs("visuals")][xs("visuals_flags[2]")], visuals::visuals_flags[2]);
@@ -1434,13 +1456,19 @@ namespace c {
 			read_value(json[xs("visuals")][xs("visuals_flags[4]")], visuals::visuals_flags[4]);
 			read_value(json[xs("visuals")][xs("visuals_flags[5]")], visuals::visuals_flags[5]);
 			read_value(json[xs("visuals")][xs("removals[0]")], visuals::removals[0]);
-			read_value(json[xs("visuals")][xs("removals[1]")], visuals::removals[1]);
-			read_value(json[xs("visuals")][xs("removals[2]")], visuals::removals[2]);
+				read_value(json[xs("visuals")][xs("removals[1]")], visuals::removals[1]);
+					read_value(json[xs("visuals")][xs("removals[2]")], visuals::removals[2]);
 
-			read_value(json[xs("movement")][xs("air_stuck")], movement::air_stuck);
-			read_value(json[xs("movement")][xs("air_stuck_key")], movement::air_stuck_key);
-			read_value(json[xs("movement")][xs("air_stuck_key_s")], movement::air_stuck_key_s);
-			read_value(json[xs("movement")][xs("set_view_angles")], movement::set_view_angles);
+					read_value(json[xs("movement")][xs("air_stuck")], movement::air_stuck);
+					read_value(json[xs("movement")][xs("air_stuck_key")], movement::air_stuck_key);
+					read_value(json[xs("movement")][xs("air_stuck_key_s")], movement::air_stuck_key_s);
+					read_value(json[xs("movement")][xs("command_air_stuck")], movement::command_air_stuck);
+					read_value(json[xs("movement")][xs("command_air_stuck_key")], movement::command_air_stuck_key);
+					read_value(json[xs("movement")][xs("command_air_stuck_key_s")], movement::command_air_stuck_key_s);
+					read_value(json[xs("movement")][xs("fake_backwards")], movement::fake_backwards);
+					read_value(json[xs("movement")][xs("fake_backwards_key")], movement::fake_backwards_key);
+					read_value(json[xs("movement")][xs("fake_backwards_key_s")], movement::fake_backwards_key_s);
+					read_value(json[xs("movement")][xs("set_view_angles")], movement::set_view_angles);
 			read_value(json[xs("movement")][xs("wall_reach")], movement::wall_reach);
 
 			read_value(json[xs("movement")][xs("pixel_surf")], movement::pixel_surf);
@@ -1720,7 +1748,7 @@ namespace c {
 			read_value(json[xs("aimbot")][xs("non_sticky_aimbot")], aimbot::non_sticky_aimbot);
 
 			for (int i = 0; i < IM_ARRAYSIZE(group_names); i++) {
-				auto settings = &aimbob->settings[i];
+				auto settings = &c::aimbot::settings[i];
 
 				read_value(json[xs("aimbot")][xs(group_names[i])][xs("fov")], settings->fov);
 				read_value(json[xs("aimbot")][xs(group_names[i])][xs("silent")], settings->silent);
@@ -1779,9 +1807,6 @@ namespace c {
 			read_value(json[xs("movement")][xs("mini_jump_key")], movement::mini_jump_key);
 			read_value(json[xs("movement")][xs("jump_bug")], movement::jump_bug);
 			read_value(json[xs("movement")][xs("jump_bug_key")], movement::jump_bug_key);
-			read_value(json[xs("movement")][xs("crouch_bug")], movement::crouch_bug);
-			read_value(json[xs("movement")][xs("crouch_bug_key")], movement::crouch_bug_key);
-			read_value(json[xs("movement")][xs("crouch_bug_key_s")], movement::crouch_bug_key_s);
 			read_value(json[xs("movement")][xs("edge_bug_priority")], movement::edge_bug_priority);
 			read_value(json[xs("movement")][xs("edge_bug")], movement::edge_bug);
 			read_value(json[xs("movement")][xs("visualize_edge_bug")], movement::visualize_edge_bug);
@@ -1811,12 +1836,18 @@ namespace c {
 			read_value(json[xs("movement")][xs("long_jump_detection_printf")], movement::long_jump_detection_printf);
 			read_value(json[xs("movement")][xs("mini_jump_detection_printf")], movement::mini_jump_detection_printf);
 			read_value(json[xs("movement")][xs("edge_bug_detection_sound")], movement::edge_bug_detection_sound);
-			read_value(json[xs("movement")][xs("edge_bug_health_boost_effect")], movement::edge_bug_health_boost_effect);
+					read_value(json[xs("movement")][xs("edge_bug_health_boost_effect")], movement::edge_bug_health_boost_effect);
 
-			read_value(json[xs("movement")][xs("air_stuck")], movement::air_stuck);
-			read_value(json[xs("movement")][xs("air_stuck_key")], movement::air_stuck_key);
-			read_value(json[xs("movement")][xs("air_stuck_key_s")], movement::air_stuck_key_s);
-			read_value(json[xs("movement")][xs("set_view_angles")], movement::set_view_angles);
+					read_value(json[xs("movement")][xs("air_stuck")], movement::air_stuck);
+					read_value(json[xs("movement")][xs("air_stuck_key")], movement::air_stuck_key);
+					read_value(json[xs("movement")][xs("air_stuck_key_s")], movement::air_stuck_key_s);
+					read_value(json[xs("movement")][xs("command_air_stuck")], movement::command_air_stuck);
+					read_value(json[xs("movement")][xs("command_air_stuck_key")], movement::command_air_stuck_key);
+					read_value(json[xs("movement")][xs("command_air_stuck_key_s")], movement::command_air_stuck_key_s);
+					read_value(json[xs("movement")][xs("fake_backwards")], movement::fake_backwards);
+					read_value(json[xs("movement")][xs("fake_backwards_key")], movement::fake_backwards_key);
+					read_value(json[xs("movement")][xs("fake_backwards_key_s")], movement::fake_backwards_key_s);
+					read_value(json[xs("movement")][xs("set_view_angles")], movement::set_view_angles);
 			read_value(json[xs("movement")][xs("wall_reach")], movement::wall_reach);
 
 			read_value(json[xs("movement")][xs("auto_align")], movement::auto_align);
@@ -1978,6 +2009,8 @@ namespace c {
 			read_value(json[xs("visuals")][xs("player_weapon_type[0]")], visuals::player_weapon_type[0]);
 			read_value(json[xs("visuals")][xs("player_weapon_type[1]")], visuals::player_weapon_type[1]);
 			read_value(json[xs("visuals")][xs("skeleton")], visuals::skeleton);
+			read_value(json[xs("visuals")][xs("skeleton_freeze_on_death")], visuals::skeleton_freeze_on_death);
+			read_value(json[xs("visuals")][xs("skeleton_freeze_duration")], visuals::skeleton_freeze_duration);
 			read_value(json[xs("visuals")][xs("skeleton_last_clr[0]")], visuals::skeleton_last_clr[0]);
 			read_value(json[xs("visuals")][xs("skeleton_last_clr[1]")], visuals::skeleton_last_clr[1]);
 			read_value(json[xs("visuals")][xs("skeleton_last_clr[2]")], visuals::skeleton_last_clr[2]);
@@ -2332,7 +2365,7 @@ namespace c {
 			read_value(json[xs("skins")][xs("weapon_endable")], skins::weapon_endable);
 
 			for (int i = 0; i < IM_ARRAYSIZE(skinchanger_group_names); i++) {
-				auto settings = &features::skins::weapon_skin[i];
+				auto settings = &c::skins::weapon_skin[i];
 
 				read_value(json[xs("skins")][xs(skinchanger_group_names[i])][xs("wear")], settings->wear);
 				read_value(json[xs("skins")][xs(skinchanger_group_names[i])][xs("vector_paint_kit")], settings->vector_paint_kit);
@@ -2362,8 +2395,8 @@ namespace c {
 			input_file >> json;
 
 			read_value(json[xs("misc")][xs("watermark")], misc::watermark);
+			read_value(json[xs("misc")][xs("watermark_image")], misc::watermark_image);
 			read_value(json[xs("misc")][xs("unload_shit")], misc::unload_shit);
-			read_value(json[xs("misc")][xs("unlock_inventory")], misc::unlock_inventory);
 			read_value(json[xs("misc")][xs("show_spotify_currently_playing")], misc::show_spotify_currently_playing);
 			read_value(json[xs("misc")][xs("progressbar_enable")], misc::progressbar_enable);
 			read_value(json[xs("misc")][xs("player_type")], misc::player_type);
@@ -2385,6 +2418,17 @@ namespace c {
 			read_value(json[xs("misc")][xs("spectatorlist_x")], misc::spectatorlist_x);
 			read_value(json[xs("misc")][xs("spectatorlist_y")], misc::spectatorlist_y);
 			read_value(json[xs("misc")][xs("spectatorlist_type")], misc::spectatorlist_type);
+			{
+				auto& style = misc::poniko_style;
+				auto& data = json[xs("misc")][xs("poniko_style")];
+				style = misc::poniko_style_t{};
+				read_value(data[xs("symbols_transparency")], style.symbols_transparency);
+				read_value(data[xs("stripe_transparency")], style.stripe_transparency);
+				read_value(data[xs("header_transparency")], style.header_transparency);
+				read_value(data[xs("rows_transparency")], style.rows_transparency);
+				for(int i=0;i<9;++i) for(int j=0;j<3;++j) read_value(data[xs("symbols")][i][j], style.symbols[i][j]);
+				for(int i=0;i<3;++i) for(int j=0;j<3;++j) read_value(data[xs("stripe")][i][j], style.stripe[i][j]);
+			}
 			read_value(json[xs("misc")][xs("spectator_local")], misc::spectator_local);
 			read_value(json[xs("misc")][xs("spectatorlist_show_target")], misc::spectatorlist_show_target);
 			read_value(json[xs("misc")][xs("custom_console")], misc::custom_console);
@@ -2426,8 +2470,10 @@ namespace c {
 			read_value(json[xs("misc")][xs("jumpstats")], misc::jumpstats);
 			read_value(json[xs("misc")][xs("jumpstats_show_clr_fail")], misc::jumpstats_show_clr_fail);
 			read_value(json[xs("misc")][xs("jumpstats_show_fail")], misc::jumpstats_show_fail);
-			read_value(json[xs("misc")][xs("misc_reveal_ranks")], misc::misc_reveal_ranks);
 			read_value(json[xs("misc")][xs("misc_hitmarker_sound_type")], misc::misc_hitmarker_sound_type);
+			read_value(json[xs("misc")][xs("kill_sound_enabled")], misc::kill_sound_enabled);
+			read_value(json[xs("misc")][xs("kill_sound_volume")], misc::kill_sound_volume);
+			read_value(json[xs("misc")][xs("auto_demo_recorder")], misc::auto_demo_recorder);
 			read_value(json[xs("misc")][xs("freecam")], misc::freecam);
 			read_value(json[xs("misc")][xs("freecam_key")], misc::freecam_key);
 			read_value(json[xs("misc")][xs("discord_rpc")], misc::discord_rpc);
@@ -2447,11 +2493,10 @@ namespace c {
 			read_value(json[xs("misc")][xs("nadepred_clr[0]")], misc::nadepred_clr[0]);
 			read_value(json[xs("misc")][xs("nadepred_clr[1]")], misc::nadepred_clr[1]);
 			read_value(json[xs("misc")][xs("nadepred_clr[2]")], misc::nadepred_clr[2]);
-			read_value(json[xs("misc")][xs("autoaccept")], misc::autoaccept);
 			read_value(json[xs("misc")][xs("menu_key")], misc::menu_key);
-			read_value(json[xs("misc")][xs("vote_revealer")], misc::vote_revealer);
 			read_value(json[xs("misc")][xs("misc_hit_info[0]")], misc::misc_hit_info[0]);
 			read_value(json[xs("misc")][xs("misc_hit_info[1]")], misc::misc_hit_info[1]);
+			read_value(json[xs("misc")][xs("misc_player_connection_info")], misc::misc_player_connection_info);
 
 		}
 
@@ -2567,4 +2612,3 @@ namespace c {
 		path.erase(path.size() - configs.at(index).size() - 5);
 	}
 }
-

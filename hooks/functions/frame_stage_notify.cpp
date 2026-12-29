@@ -6,10 +6,16 @@
 #include "../../features/misc/misc.hpp"
 #include "../../features/movement/movement.hpp"
 #include "../../features/movement/prediction/prediction.hpp"
+#include "../../features/demo_recorder/demo_recorder.hpp"
+#include "../../features/server_browser/server_browser.hpp"
 
 void __stdcall sdk::hooks::frame_stage_notify::frame_stage_notify(int stage) {
 
 	recorder->frame_stage(stage);
+	if (stage == frame_start) {
+		features::demo_recorder::update();
+		features::server_browser::on_frame();
+	}
 
 	if (stage == frame_render_start) {
 		features::misc::force_crosshair();
