@@ -341,6 +341,8 @@ namespace c {
 		inline float misc_clantag_speed = 1.0f;
 		inline bool misc_hitmarker = false;
 		inline bool misc_hitmarker_sound = false;
+		inline bool unlock_inventory = false;
+		inline bool autoaccept = false;
 		inline bool auto_demo_recorder = true;
 		inline bool misc_hitmarker_screen_effect = false;
 		inline bool misc_hit_info[2] = { false, false};

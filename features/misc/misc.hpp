@@ -49,6 +49,10 @@ namespace features::misc {
 	void draw();
 	void notify( std::string text, color _color );
 	void update_player_connection_info();
+	void reveal_server_ranks(c_usercmd* cmd);
+	void reset_thirdperson();
+	void thirdperson();
+	void radaringame(player_t* p);
 	void spectators_list();
 	void spectators_list_iwebz();
 	void kz_practice();

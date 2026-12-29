@@ -54,6 +54,7 @@ namespace features::movement {
 	void pixel_surf(c_usercmd* cmd);
 	void auto_align(c_usercmd* cmd);
 	void pixel_surf_detect(c_usercmd* cmd);
+	void on_create_move_post(c_usercmd* cmd);
 	void fire_man(c_usercmd* cmd);
 	void air_stuck(c_usercmd* cmd);
 	void command_air_stuck(c_usercmd* cmd);
@@ -150,6 +151,9 @@ namespace features::movement {
 	// ps
 	struct pixelsurf_data_t {
 		bool m_predicted_succesful = false, m_in_pixel_surf = false, m_should_duck = false;
+		bool should_pixel_surf = false;
+		bool predicted_ps = false;
+		bool ps_detect = false;
 		int px_tick;
 
 		void reset() {
