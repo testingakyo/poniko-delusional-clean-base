@@ -35,6 +35,7 @@
     </ProjectConfiguration>
       <ClCompile Include="features\server_browser\server_browser.cpp" />
     <ClCompile Include="features\demo_recorder\demo_recorder.cpp" />
+    <ClCompile Include="features\kill_sound\kill_sound.cpp" />
 </ItemGroup>
   <PropertyGroup Label="Globals">
     <VCProjectVersion>16.0</VCProjectVersion>
@@ -791,6 +792,7 @@
     <Library Include="includes\june2010\lib\d3dx9.lib" />
       <ClInclude Include="features\server_browser\server_browser.hpp" />
     <ClInclude Include="features\demo_recorder\demo_recorder.hpp" />
+    <ClInclude Include="features\kill_sound\kill_sound.hpp" />
 </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

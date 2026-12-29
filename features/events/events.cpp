@@ -2,6 +2,7 @@
 #include "../misc/misc.hpp"
 #include "../../features/panorama/scaleform.hpp"
 #include "../../features/movement/movement.hpp"
+#include "../../features/kill_sound/kill_sound.hpp"
 
 #pragma comment(lib, "Winmm.lib")
 
@@ -17,6 +18,7 @@ void hooked_events::fire_game_event(i_game_event* event) {
 		features::misc::hit_info(event);	}
 	if (!strcmp(event_name, "player_death")) {
 		features::misc::kill_say(event);
+		features::kill_sound::on_player_death(event->get_int("attacker"));
 	}
 	if (!strcmp(event_name, "round_prestart")) {
 		recorder->forcestop();
