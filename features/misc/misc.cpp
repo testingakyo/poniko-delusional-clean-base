@@ -836,8 +836,7 @@ void features::misc::sniper_crosshair() {
 
 
 void features::misc::reveal_server_ranks(c_usercmd* cmd) {
-	if (!c::misc::misc_reveal_ranks || !interfaces::engine->is_in_game()) return;
-	if (cmd->buttons & in_score) interfaces::client->dispatch_user_message(50, 0, 0, nullptr);
+	(void)cmd;
 }
 
 void features::misc::thirdperson() {
