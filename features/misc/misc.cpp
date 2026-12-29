@@ -833,3 +833,15 @@ void features::misc::sniper_crosshair() {
 
 	im_render.drawrectfilled(x / 2, y / 2, 2, 2, color_t(255, 255, 255));
 }
+
+
+void features::misc::reveal_server_ranks(c_usercmd* cmd) {
+	if (!c::misc::misc_reveal_ranks || !interfaces::engine->is_in_game()) return;
+	if (cmd->buttons & in_score) interfaces::client->dispatch_user_message(50, 0, 0, nullptr);
+}
+
+void features::misc::thirdperson() {
+}
+
+void features::misc::reset_thirdperson() {
+}

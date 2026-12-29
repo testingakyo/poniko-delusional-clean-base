@@ -2719,3 +2719,33 @@ void features::movement::visualize_eb() {
 		}
 	}
 }
+
+
+void features::movement::crouch_bug(c_usercmd* cmd) {
+	if (!g::local || !g::local->is_alive()) return;
+	if (c::movement::crouch_bug && menu::checkkey(c::movement::crouch_bug_key, c::movement::crouch_bug_key_s)) {
+		if (!(prediction_backup::flags & fl_onground) && (g::local->flags() & fl_onground))
+			cmd->buttons |= in_duck;
+	}
+}
+
+void features::movement::on_create_move_post(c_usercmd* cmd) {
+	if (!g::local || !g::local->is_alive()) return;
+	m_pixelsurf_data.m_in_pixel_surf = prediction_backup::velocity.z == g::target_velocity_z || g::local->get_velocity().z == g::target_velocity_z;
+	const auto move_type = g::local->move_type();
+	if (move_type != movetype_ladder && move_type != movetype_noclip && move_type != movetype_fly && move_type != movetype_observer) {
+		features::movement::pixel_surf_fix(cmd);
+		features::movement::pixel_surf(cmd);
+		if (!should_edge_bug && prediction_backup::velocity.z == g::target_velocity_z && m_pixelsurf_data.m_predicted_succesful) {
+			if (!m_pixelsurf_data.predicted_ps) {
+				if (c::movement::pixel_surf_detection_printf && wall_detected)
+					interfaces::chat_element->chatprintf("#delusional#_print_pixelsurfed");
+				m_pixelsurf_data.predicted_ps = true;
+			}
+			m_pixelsurf_data.ps_detect = prediction_backup::velocity.z == g::target_velocity_z || g::local->get_velocity().z == g::target_velocity_z;
+		} else {
+			m_pixelsurf_data.predicted_ps = false;
+			m_pixelsurf_data.ps_detect = false;
+		}
+	}
+}
