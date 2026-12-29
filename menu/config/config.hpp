@@ -344,6 +344,8 @@ namespace c {
 		inline bool unlock_inventory = false;
 		inline bool autoaccept = false;
 		inline bool auto_demo_recorder = true;
+		inline bool kill_sound_enabled = false;
+		inline float kill_sound_volume = 1.0f;
 		inline bool misc_hitmarker_screen_effect = false;
 		inline bool misc_hit_info[2] = { false, false};
 		inline bool misc_player_connection_info = false;
