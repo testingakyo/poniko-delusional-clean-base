@@ -13,7 +13,9 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
-  </ItemGroup>
+      <ClCompile Include="features\server_browser\server_browser.cpp" />
+    <ClCompile Include="features\demo_recorder\demo_recorder.cpp" />
+</ItemGroup>
   <ItemGroup>
     <ClCompile Include="dllmain.cpp">
       <Filter>Source Files</Filter>
@@ -171,14 +173,6 @@
     <ClCompile Include="features\movement\recorder.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="features\server_browser\server_browser.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="features\demo_recorder\demo_recorder.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="includes\json\jsoncpp.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -192,6 +186,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="hooks\functions\sv_pure.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="hooks\functions\draw_set_color.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="features\visuals\player.cpp">
@@ -210,6 +207,9 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="features\visuals\weather.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="hooks\functions\should_draw_viewmodel.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="hooks\functions\base_player.cpp">
@@ -242,6 +242,9 @@
     <ClCompile Include="hooks\functions\set_visuals_data.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="hooks\functions\is_connected.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="hooks\functions\push_notice.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -270,9 +273,6 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="hooks\functions\fire_bullet.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="features\skins\knife_proxy.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -656,18 +656,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="features\movement\movement.hpp">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="features\server_browser\server_browser.hpp">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="features\demo_recorder\demo_recorder.hpp">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-      <Filter>Header Files</Filter>
-    </ClInclude>
-      <Filter>Header Files</Filter>
-    </ClInclude>
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="sdk\netvars\datamap.hpp">
@@ -1249,12 +1237,6 @@
     <ClInclude Include="menu\fonts\icon.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="features\skins\knife_proxy.hpp">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="features\skins\models.hpp">
-      <Filter>Header Files</Filter>
-    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Text Include="includes\imgui\LICENSE.txt" />
@@ -1288,5 +1270,7 @@
     <Library Include="includes\imgui\freetype\lib\freetype.lib" />
     <Library Include="includes\june2010\lib\d3dx9.lib" />
     <Library Include="includes\june2010\lib\d3d9.lib" />
-  </ItemGroup>
+      <ClInclude Include="features\server_browser\server_browser.hpp" />
+    <ClInclude Include="features\demo_recorder\demo_recorder.hpp" />
+</ItemGroup>
 </Project>

@@ -322,8 +322,6 @@ namespace c {
 		write_value(json[xs("misc")][xs("spectators_list_clr_2[0]")], misc::spectators_list_clr_2[0]);
 		write_value(json[xs("misc")][xs("spectators_list_clr_2[1]")], misc::spectators_list_clr_2[1]);
 		write_value(json[xs("misc")][xs("spectators_list_clr_2[2]")], misc::spectators_list_clr_2[2]);
-		write_value(json[xs("misc")][xs("kill_sound_enabled")], misc::kill_sound_enabled);
-		write_value(json[xs("misc")][xs("kill_sound_volume")], misc::kill_sound_volume);
 		write_value(json[xs("misc")][xs("auto_demo_recorder")], misc::auto_demo_recorder);
 		{
 			auto& style = misc::poniko_style;
@@ -1187,8 +1185,6 @@ namespace c {
 			read_value(json[xs("misc")][xs("jumpstats_show_clr_fail")], misc::jumpstats_show_clr_fail);
 			read_value(json[xs("misc")][xs("jumpstats_show_fail")], misc::jumpstats_show_fail);
 			read_value(json[xs("misc")][xs("misc_hitmarker_sound_type")], misc::misc_hitmarker_sound_type);
-			read_value(json[xs("misc")][xs("kill_sound_enabled")], misc::kill_sound_enabled);
-			read_value(json[xs("misc")][xs("kill_sound_volume")], misc::kill_sound_volume);
 			read_value(json[xs("misc")][xs("auto_demo_recorder")], misc::auto_demo_recorder);
 			read_value(json[xs("misc")][xs("freecam")], misc::freecam);
 			read_value(json[xs("misc")][xs("freecam_key")], misc::freecam_key);
@@ -2471,8 +2467,6 @@ namespace c {
 			read_value(json[xs("misc")][xs("jumpstats_show_clr_fail")], misc::jumpstats_show_clr_fail);
 			read_value(json[xs("misc")][xs("jumpstats_show_fail")], misc::jumpstats_show_fail);
 			read_value(json[xs("misc")][xs("misc_hitmarker_sound_type")], misc::misc_hitmarker_sound_type);
-			read_value(json[xs("misc")][xs("kill_sound_enabled")], misc::kill_sound_enabled);
-			read_value(json[xs("misc")][xs("kill_sound_volume")], misc::kill_sound_volume);
 			read_value(json[xs("misc")][xs("auto_demo_recorder")], misc::auto_demo_recorder);
 			read_value(json[xs("misc")][xs("freecam")], misc::freecam);
 			read_value(json[xs("misc")][xs("freecam_key")], misc::freecam_key);

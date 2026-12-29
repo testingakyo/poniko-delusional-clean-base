@@ -4,7 +4,6 @@
 #include "../hooks/hooks.hpp"
 #include "../features/server_browser/server_browser.hpp"
 #include "../features/demo_recorder/demo_recorder.hpp"
-#include "../features/kill_sound/kill_sound.hpp"
 #include "../features/misc/misc.hpp"
 #include "../features/movement/movement.hpp"
 #include "../features/skins/skins.hpp"
@@ -1976,7 +1975,6 @@ void demos() {
     }
     features::demo_recorder::draw();
     ImGui::Separator();
-    features::kill_sound::draw();
     ImGui::EndChild();
 }
 
