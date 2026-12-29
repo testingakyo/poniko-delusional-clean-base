@@ -33,8 +33,11 @@ jobs:
           $freetypeDir = Join-Path $PWD 'includes\imgui\freetype\lib'
           $directxDir = Join-Path $PWD 'includes\june2010\lib'
           New-Item -ItemType Directory -Force -Path $freetypeDir, $directxDir | Out-Null
-          Copy-Item (Join-Path $env:RUNNER_TEMP 'libs\freetype.lib') (Join-Path $freetypeDir 'freetype.lib') -Force
-          Copy-Item (Join-Path $env:RUNNER_TEMP 'libs\d3dx9.lib') (Join-Path $directxDir 'd3dx9.lib') -Force
+	          Copy-Item (Join-Path $env:RUNNER_TEMP 'libs\freetype.lib') (Join-Path $freetypeDir 'freetype.lib') -Force
+	          Copy-Item (Join-Path $env:RUNNER_TEMP 'libs\d3dx9.lib') (Join-Path $directxDir 'd3dx9.lib') -Force
+	          $d3d9 = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\Lib' -Recurse -Filter 'd3d9.lib' | Select-Object -First 1
+	          if (-not $d3d9) { throw 'Windows SDK d3d9.lib was not found' }
+	          Copy-Item $d3d9.FullName (Join-Path $directxDir 'd3d9.lib') -Force
 
       - name: Build Release x86
         shell: pwsh
