@@ -345,7 +345,7 @@ namespace c {
 		inline bool autoaccept = false;
 		inline bool auto_demo_recorder = true;
 		inline bool kill_sound_enabled = false;
-		inline float kill_sound_volume = 1.0f;
+		inline int kill_sound_volume = 100;
 		inline bool misc_hitmarker_screen_effect = false;
 		inline bool misc_hit_info[2] = { false, false};
 		inline bool misc_player_connection_info = false;

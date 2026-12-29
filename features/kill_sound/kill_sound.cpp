@@ -60,7 +60,8 @@ namespace {
         if (!data_start || !data_size || !bits)
             return false;
 
-        const float gain = static_cast<float>(std::clamp(c::misc::kill_sound_volume, 0, 100)) / 100.f;
+		const int volume = c::misc::kill_sound_volume < 0 ? 0 : (c::misc::kill_sound_volume > 100 ? 100 : c::misc::kill_sound_volume);
+		const float gain = static_cast<float>(volume) / 100.f;
         if (bits == 8) {
             for (size_t i = data_start; i < data_start + data_size; ++i) {
                 const int centered = static_cast<int>(static_cast<unsigned char>(g_audio_buffer[i])) - 128;
