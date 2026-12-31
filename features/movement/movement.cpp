@@ -2058,6 +2058,20 @@ void features::movement::dc(c_usercmd* cmd)
 		cmd->buttons |= in_jump;
 	}
 
+	// The video shows a short crouch hold followed by a release while the
+	// collision hull is touching the corner. This exposes the Source hull
+	// transition without permanently forcing the player to remain ducked.
+	if (c::movement::dc_duck_clip) {
+		const int hold_ticks = std::clamp(c::movement::dc_duck_hold_ticks, 1, 6);
+		const int release_ticks = std::clamp(c::movement::dc_duck_release_ticks, 1, 3);
+		const int cycle_length = hold_ticks + release_ticks;
+		const int phase = m_dc_data.contact_ticks % cycle_length;
+		if (phase < hold_ticks)
+			cmd->buttons |= in_duck;
+		else
+			cmd->buttons &= ~in_duck;
+	}
+
 	// Keep the wish direction tangent to the surface while adding a controlled
 	// inward component. This preserves air-strafe input instead of hard-locking yaw.
 	const vec3_t normal{ best_trace.plane.normal.x, best_trace.plane.normal.y, 0.f };

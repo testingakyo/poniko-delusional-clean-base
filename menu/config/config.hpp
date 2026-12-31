@@ -196,6 +196,9 @@ namespace c {
 		inline float dc_strafe_strength = 450.0f;
 		inline int dc_vertical_ticks = 3;
 		inline int dc_vertical_mode = 1;
+		inline bool dc_duck_clip = true;
+		inline int dc_duck_hold_ticks = 1;
+		inline int dc_duck_release_ticks = 1;
 		inline bool dc_floatclip = true;
 		inline int dc_floatclip_samples = 4;
 		inline float dc_floatclip_epsilon = 0.0001f;

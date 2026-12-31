@@ -592,6 +592,13 @@ void miscellaneous() {
 				ImGui::Combo(("##dc vertical mode"), &c::movement::dc_vertical_mode, dc_vertical_modes, 2);
 				ImGui::Text(("vertical ticks"));
 				ImGui::SliderInt(("##dc vertical ticks"), &c::movement::dc_vertical_ticks, 0, 8);
+				ImGui::Checkbox(("duck clip cycle"), &c::movement::dc_duck_clip);
+				if (c::movement::dc_duck_clip) {
+					ImGui::Text(("duck hold ticks"));
+					ImGui::SliderInt(("##dc duck hold ticks"), &c::movement::dc_duck_hold_ticks, 1, 6);
+					ImGui::Text(("duck release ticks"));
+					ImGui::SliderInt(("##dc duck release ticks"), &c::movement::dc_duck_release_ticks, 1, 3);
+				}
 				ImGui::Checkbox(("floatclip sampling"), &c::movement::dc_floatclip);
 				if (c::movement::dc_floatclip) {
 					ImGui::Text(("floatclip samples"));

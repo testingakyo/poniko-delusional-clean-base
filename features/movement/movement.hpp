@@ -154,6 +154,7 @@ namespace features::movement {
 			bool was_on_ground = false;
 			int air_ticks = 0;
 			int contact_ticks = 0;
+			int duck_phase = 0;
 			float saved_vertical_velocity = 0.f;
 			vec3_t surface_normal{ 0.f, 0.f, 0.f };
 
@@ -162,6 +163,7 @@ namespace features::movement {
 				was_on_ground = false;
 				air_ticks = 0;
 				contact_ticks = 0;
+				duck_phase = 0;
 				saved_vertical_velocity = 0.f;
 				surface_normal = vec3_t{ 0.f, 0.f, 0.f };
 			}

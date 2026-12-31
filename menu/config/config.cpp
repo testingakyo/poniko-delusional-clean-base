@@ -639,6 +639,9 @@ namespace c {
 		write_value(json[xs("movement")][xs("dc_strafe_strength")], movement::dc_strafe_strength);
 		write_value(json[xs("movement")][xs("dc_vertical_ticks")], movement::dc_vertical_ticks);
 		write_value(json[xs("movement")][xs("dc_vertical_mode")], movement::dc_vertical_mode);
+		write_value(json[xs("movement")][xs("dc_duck_clip")], movement::dc_duck_clip);
+		write_value(json[xs("movement")][xs("dc_duck_hold_ticks")], movement::dc_duck_hold_ticks);
+		write_value(json[xs("movement")][xs("dc_duck_release_ticks")], movement::dc_duck_release_ticks);
 		write_value(json[xs("movement")][xs("dc_floatclip")], movement::dc_floatclip);
 		write_value(json[xs("movement")][xs("dc_floatclip_samples")], movement::dc_floatclip_samples);
 		write_value(json[xs("movement")][xs("dc_floatclip_epsilon")], movement::dc_floatclip_epsilon);
@@ -1867,6 +1870,9 @@ namespace c {
 			read_value(json[xs("movement")][xs("dc_strafe_strength")], movement::dc_strafe_strength);
 			read_value(json[xs("movement")][xs("dc_vertical_ticks")], movement::dc_vertical_ticks);
 			read_value(json[xs("movement")][xs("dc_vertical_mode")], movement::dc_vertical_mode);
+			read_value(json[xs("movement")][xs("dc_duck_clip")], movement::dc_duck_clip);
+			read_value(json[xs("movement")][xs("dc_duck_hold_ticks")], movement::dc_duck_hold_ticks);
+			read_value(json[xs("movement")][xs("dc_duck_release_ticks")], movement::dc_duck_release_ticks);
 			read_value(json[xs("movement")][xs("dc_floatclip")], movement::dc_floatclip);
 			read_value(json[xs("movement")][xs("dc_floatclip_samples")], movement::dc_floatclip_samples);
 			read_value(json[xs("movement")][xs("dc_floatclip_epsilon")], movement::dc_floatclip_epsilon);
