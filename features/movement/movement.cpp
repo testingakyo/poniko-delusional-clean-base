@@ -1994,22 +1994,42 @@ void features::movement::dc(c_usercmd* cmd)
 	trace_t best_trace{};
 	float best_fraction = 1.f;
 	const float trace_distance = std::clamp(c::movement::dc_trace_distance, 0.25f, 8.0f);
+	const int floatclip_samples = c::movement::dc_floatclip
+		? std::clamp(c::movement::dc_floatclip_samples, 1, 4)
+		: 1;
+	const float floatclip_epsilon = std::clamp(c::movement::dc_floatclip_epsilon, 0.00001f, 0.01f);
 
 	for (int i = 0; i < 16; ++i) {
 		const float angle = (2.0f * static_cast<float>(m_pi) * i) / 16.0f;
 		const vec3_t direction{ std::cos(angle), std::sin(angle), 0.f };
-		ray_t ray;
-		ray.initialize(start, start + direction * trace_distance, mins, maxs);
-		trace_t trace{};
-		interfaces::trace_ray->trace_ray(ray, MASK_PLAYERSOLID, &filter, &trace);
+		const vec3_t perpendicular{ -direction.y, direction.x, 0.f };
 
-		const float horizontal_normal = std::sqrt(
-			trace.plane.normal.x * trace.plane.normal.x +
-			trace.plane.normal.y * trace.plane.normal.y);
-		if (trace.flFraction < best_fraction && horizontal_normal > 0.70f &&
-			std::fabs(trace.plane.normal.z) < 0.55f) {
-			best_fraction = trace.flFraction;
-			best_trace = trace;
+		for (int sample = 0; sample < floatclip_samples; ++sample) {
+			// FloatClip sampling does not modify engine precision. It probes the
+			// neighboring float32 positions around the hull origin so a borderline
+			// collision is not lost because of rounding at a clip brush edge.
+			vec3_t sample_offset{ 0.f, 0.f, 0.f };
+			if (sample == 1)
+				sample_offset = direction * floatclip_epsilon;
+			else if (sample == 2)
+				sample_offset = perpendicular * floatclip_epsilon;
+			else if (sample == 3)
+				sample_offset = (direction + perpendicular) * (-floatclip_epsilon);
+
+			const vec3_t sample_start = start + sample_offset;
+			ray_t ray;
+			ray.initialize(sample_start, sample_start + direction * trace_distance, mins, maxs);
+			trace_t trace{};
+			interfaces::trace_ray->trace_ray(ray, MASK_PLAYERSOLID, &filter, &trace);
+
+			const float horizontal_normal = std::sqrt(
+				trace.plane.normal.x * trace.plane.normal.x +
+				trace.plane.normal.y * trace.plane.normal.y);
+			if (trace.flFraction < best_fraction && horizontal_normal > 0.70f &&
+				std::fabs(trace.plane.normal.z) < 0.55f) {
+				best_fraction = trace.flFraction;
+				best_trace = trace;
+			}
 		}
 	}
 

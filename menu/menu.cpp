@@ -592,6 +592,13 @@ void miscellaneous() {
 				ImGui::Combo(("##dc vertical mode"), &c::movement::dc_vertical_mode, dc_vertical_modes, 2);
 				ImGui::Text(("vertical ticks"));
 				ImGui::SliderInt(("##dc vertical ticks"), &c::movement::dc_vertical_ticks, 0, 8);
+				ImGui::Checkbox(("floatclip sampling"), &c::movement::dc_floatclip);
+				if (c::movement::dc_floatclip) {
+					ImGui::Text(("floatclip samples"));
+					ImGui::SliderInt(("##dc floatclip samples"), &c::movement::dc_floatclip_samples, 1, 4);
+					ImGui::Text(("floatclip epsilon"));
+					ImGui::SliderFloat(("##dc floatclip epsilon"), &c::movement::dc_floatclip_epsilon, 0.00001f, 0.01f, ("%.5f"));
+				}
 			}
             ImGui::Checkbox(("auto pixelsurf"), &c::movement::pixel_surf);
             if (c::movement::pixel_surf) {
