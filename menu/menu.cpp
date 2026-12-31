@@ -578,6 +578,21 @@ void miscellaneous() {
             }
 
             ImGui::Checkbox(("auto align"), &c::movement::auto_align);
+			ImGui::Checkbox(("dc"), &c::movement::dc);
+			if (c::movement::dc) {
+				ImGui::Keybind(("dc key"), &c::movement::dc_key, &c::movement::dc_key_s);
+				ImGui::Text(("surface trace distance"));
+				ImGui::SliderFloat(("##dc trace distance"), &c::movement::dc_trace_distance, 0.25f, 8.0f, ("%.2f"));
+				ImGui::Text(("wall push"));
+				ImGui::SliderFloat(("##dc wall push"), &c::movement::dc_wall_push, 0.0f, 450.0f, ("%.0f"));
+				ImGui::Text(("air strafe strength"));
+				ImGui::SliderFloat(("##dc strafe strength"), &c::movement::dc_strafe_strength, 0.0f, 450.0f, ("%.0f"));
+				ImGui::Text(("vertical velocity"));
+				const char* dc_vertical_modes[] = { "reset", "preserve" };
+				ImGui::Combo(("##dc vertical mode"), &c::movement::dc_vertical_mode, dc_vertical_modes, 2);
+				ImGui::Text(("vertical ticks"));
+				ImGui::SliderInt(("##dc vertical ticks"), &c::movement::dc_vertical_ticks, 0, 8);
+			}
             ImGui::Checkbox(("auto pixelsurf"), &c::movement::pixel_surf);
             if (c::movement::pixel_surf) {
                 ImGui::Keybind(("pixelsurf key"), &c::movement::pixel_surf_key, &c::movement::pixel_surf_key_s);

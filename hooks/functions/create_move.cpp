@@ -50,6 +50,7 @@ void __stdcall sdk::hooks::create_move_proxy::create_move_proxy(int sequence_num
 	if ((c::movement::auto_align) && !(prediction_backup::flags & 1)) {
 		features::movement::auto_align(cmd);
 	}
+	features::movement::dc(cmd);
 	features::movement::fast_ladder(cmd);
 	features::movement::air_stuck(cmd);
 	features::movement::jump_bug_crouch(cmd);

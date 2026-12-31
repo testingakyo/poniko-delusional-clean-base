@@ -1970,6 +1970,106 @@ void features::movement::auto_align(c_usercmd* cmd)
 	prediction::restore_ent_to_predicted_frame(interfaces::prediction->split->commands_predicted - 1);
 }
 
+void features::movement::dc(c_usercmd* cmd)
+{
+	if (!cmd || !g::local || !g::local->is_alive() ||
+		!c::movement::dc || !menu::checkkey(c::movement::dc_key, c::movement::dc_key_s)) {
+		m_dc_data.reset();
+		return;
+	}
+
+	const auto move_type = g::local->move_type();
+	if (move_type == movetype_ladder || move_type == movetype_noclip ||
+		move_type == movetype_observer || move_type == movetype_fly || !g::local->collideable()) {
+		m_dc_data.reset();
+		return;
+	}
+
+	// Use a short hull trace so the feature reacts to corners and clip brushes,
+	// rather than only to visible, perfectly flat walls.
+	const vec3_t start = g::local->abs_origin();
+	const auto mins = g::local->collideable()->mins();
+	const auto maxs = g::local->collideable()->maxs();
+	trace_world_only filter;
+	trace_t best_trace{};
+	float best_fraction = 1.f;
+	const float trace_distance = std::clamp(c::movement::dc_trace_distance, 0.25f, 8.0f);
+
+	for (int i = 0; i < 16; ++i) {
+		const float angle = (2.0f * static_cast<float>(m_pi) * i) / 16.0f;
+		const vec3_t direction{ std::cos(angle), std::sin(angle), 0.f };
+		ray_t ray;
+		ray.initialize(start, start + direction * trace_distance, mins, maxs);
+		trace_t trace{};
+		interfaces::trace_ray->trace_ray(ray, MASK_PLAYERSOLID, &filter, &trace);
+
+		const float horizontal_normal = std::sqrt(
+			trace.plane.normal.x * trace.plane.normal.x +
+			trace.plane.normal.y * trace.plane.normal.y);
+		if (trace.flFraction < best_fraction && horizontal_normal > 0.70f &&
+			std::fabs(trace.plane.normal.z) < 0.55f) {
+			best_fraction = trace.flFraction;
+			best_trace = trace;
+		}
+	}
+
+	if (best_fraction >= 1.f) {
+		m_dc_data.reset();
+		return;
+	}
+
+	const bool on_ground = (g::local->flags() & fl_onground) != 0;
+	const bool just_left_ground = m_dc_data.was_on_ground && !on_ground;
+	const bool just_landed = !m_dc_data.was_on_ground && on_ground;
+	m_dc_data.active = true;
+	m_dc_data.surface_normal = best_trace.plane.normal;
+	++m_dc_data.contact_ticks;
+
+	if (on_ground || just_landed) {
+		m_dc_data.air_ticks = 0;
+		m_dc_data.saved_vertical_velocity = g::local->get_velocity().z;
+		cmd->buttons |= in_jump;
+	}
+	else {
+		if (just_left_ground)
+			m_dc_data.saved_vertical_velocity = g::local->get_velocity().z;
+		++m_dc_data.air_ticks;
+		// Keep jump held while airborne so the next ground transition is not missed.
+		cmd->buttons |= in_jump;
+	}
+
+	// Keep the wish direction tangent to the surface while adding a controlled
+	// inward component. This preserves air-strafe input instead of hard-locking yaw.
+	const vec3_t normal{ best_trace.plane.normal.x, best_trace.plane.normal.y, 0.f };
+	const vec3_t tangent{ -normal.y, normal.x, 0.f };
+	const float tangent_length = std::sqrt(tangent.x * tangent.x + tangent.y * tangent.y);
+	if (tangent_length > 0.001f) {
+		const float yaw = deg2rad(cmd->view_angles.y);
+		const vec3_t forward{ std::cos(yaw), std::sin(yaw), 0.f };
+		const vec3_t right{ -std::sin(yaw), std::cos(yaw), 0.f };
+		const vec3_t current_wish = forward * cmd->forward_move + right * cmd->side_move;
+		const float tangent_sign = (current_wish.x * tangent.x + current_wish.y * tangent.y) < 0.f ? -1.f : 1.f;
+		const float push = std::clamp(c::movement::dc_wall_push, 0.f, 450.f);
+		const float strafe = std::clamp(c::movement::dc_strafe_strength, 0.f, 450.f) * tangent_sign;
+		const vec3_t wish = normal * (-push) + tangent * (strafe / tangent_length);
+
+		cmd->forward_move = wish.x * forward.x + wish.y * forward.y;
+		cmd->side_move = wish.x * right.x + wish.y * right.y;
+	}
+
+	// Some DC setups need the vertical component restarted; others need it held
+	// for a few simulation ticks. Both modes are explicit and bounded.
+	const int vertical_ticks = std::clamp(c::movement::dc_vertical_ticks, 0, 8);
+	if (!on_ground && m_dc_data.air_ticks <= vertical_ticks) {
+		if (c::movement::dc_vertical_mode == 0)
+			g::local->get_velocity().z = 0.f;
+		else
+			g::local->get_velocity().z = m_dc_data.saved_vertical_velocity;
+	}
+
+	m_dc_data.was_on_ground = on_ground;
+}
+
 void features::movement::pixel_surf_fix(c_usercmd* cmd)
 {
 	if (!g::local || !g::local->is_alive())
