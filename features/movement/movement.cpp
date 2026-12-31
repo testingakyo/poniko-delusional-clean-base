@@ -1993,11 +1993,9 @@ void features::movement::dc(c_usercmd* cmd)
 	trace_world_only filter;
 	trace_t best_trace{};
 	float best_fraction = 1.f;
-	const float trace_distance = std::clamp(c::movement::dc_trace_distance, 0.25f, 8.0f);
-	const int floatclip_samples = c::movement::dc_floatclip
-		? std::clamp(c::movement::dc_floatclip_samples, 1, 4)
-		: 1;
-	const float floatclip_epsilon = std::clamp(c::movement::dc_floatclip_epsilon, 0.00001f, 0.01f);
+		constexpr float trace_distance = 2.0f;
+		constexpr int floatclip_samples = 4;
+		constexpr float floatclip_epsilon = 0.0001f;
 
 	for (int i = 0; i < 16; ++i) {
 		const float angle = (2.0f * static_cast<float>(m_pi) * i) / 16.0f;
@@ -2061,16 +2059,13 @@ void features::movement::dc(c_usercmd* cmd)
 	// The video shows a short crouch hold followed by a release while the
 	// collision hull is touching the corner. This exposes the Source hull
 	// transition without permanently forcing the player to remain ducked.
-	if (c::movement::dc_duck_clip) {
-		const int hold_ticks = std::clamp(c::movement::dc_duck_hold_ticks, 1, 6);
-		const int release_ticks = std::clamp(c::movement::dc_duck_release_ticks, 1, 3);
-		const int cycle_length = hold_ticks + release_ticks;
-		const int phase = m_dc_data.contact_ticks % cycle_length;
-		if (phase < hold_ticks)
+		constexpr int duck_hold_ticks = 1;
+		constexpr int duck_release_ticks = 1;
+		const int phase = m_dc_data.contact_ticks % (duck_hold_ticks + duck_release_ticks);
+		if (phase < duck_hold_ticks)
 			cmd->buttons |= in_duck;
 		else
 			cmd->buttons &= ~in_duck;
-	}
 
 	// Keep the wish direction tangent to the surface while adding a controlled
 	// inward component. This preserves air-strafe input instead of hard-locking yaw.
@@ -2083,8 +2078,9 @@ void features::movement::dc(c_usercmd* cmd)
 		const vec3_t right{ -std::sin(yaw), std::cos(yaw), 0.f };
 		const vec3_t current_wish = forward * cmd->forward_move + right * cmd->side_move;
 		const float tangent_sign = (current_wish.x * tangent.x + current_wish.y * tangent.y) < 0.f ? -1.f : 1.f;
-		const float push = std::clamp(c::movement::dc_wall_push, 0.f, 450.f);
-		const float strafe = std::clamp(c::movement::dc_strafe_strength, 0.f, 450.f) * tangent_sign;
+			constexpr float push = 450.f;
+			constexpr float strafe_strength = 450.f;
+			const float strafe = strafe_strength * tangent_sign;
 		const vec3_t wish = normal * (-push) + tangent * (strafe / tangent_length);
 
 		cmd->forward_move = wish.x * forward.x + wish.y * forward.y;
@@ -2093,11 +2089,8 @@ void features::movement::dc(c_usercmd* cmd)
 
 	// Some DC setups need the vertical component restarted; others need it held
 	// for a few simulation ticks. Both modes are explicit and bounded.
-	const int vertical_ticks = std::clamp(c::movement::dc_vertical_ticks, 0, 8);
-	if (!on_ground && m_dc_data.air_ticks <= vertical_ticks) {
-		if (c::movement::dc_vertical_mode == 0)
-			g::local->get_velocity().z = 0.f;
-		else
+		constexpr int vertical_ticks = 3;
+		if (!on_ground && m_dc_data.air_ticks <= vertical_ticks) {
 			g::local->get_velocity().z = m_dc_data.saved_vertical_velocity;
 	}
 

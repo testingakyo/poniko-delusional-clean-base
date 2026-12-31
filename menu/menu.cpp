@@ -578,34 +578,10 @@ void miscellaneous() {
             }
 
             ImGui::Checkbox(("auto align"), &c::movement::auto_align);
-			ImGui::Checkbox(("dc"), &c::movement::dc);
+			ImGui::Checkbox(("dc (integrated)"), &c::movement::dc);
 			if (c::movement::dc) {
 				ImGui::Keybind(("dc key"), &c::movement::dc_key, &c::movement::dc_key_s);
-				ImGui::Text(("surface trace distance"));
-				ImGui::SliderFloat(("##dc trace distance"), &c::movement::dc_trace_distance, 0.25f, 8.0f, ("%.2f"));
-				ImGui::Text(("wall push"));
-				ImGui::SliderFloat(("##dc wall push"), &c::movement::dc_wall_push, 0.0f, 450.0f, ("%.0f"));
-				ImGui::Text(("air strafe strength"));
-				ImGui::SliderFloat(("##dc strafe strength"), &c::movement::dc_strafe_strength, 0.0f, 450.0f, ("%.0f"));
-				ImGui::Text(("vertical velocity"));
-				const char* dc_vertical_modes[] = { "reset", "preserve" };
-				ImGui::Combo(("##dc vertical mode"), &c::movement::dc_vertical_mode, dc_vertical_modes, 2);
-				ImGui::Text(("vertical ticks"));
-				ImGui::SliderInt(("##dc vertical ticks"), &c::movement::dc_vertical_ticks, 0, 8);
-				ImGui::Checkbox(("duck clip cycle"), &c::movement::dc_duck_clip);
-				if (c::movement::dc_duck_clip) {
-					ImGui::Text(("duck hold ticks"));
-					ImGui::SliderInt(("##dc duck hold ticks"), &c::movement::dc_duck_hold_ticks, 1, 6);
-					ImGui::Text(("duck release ticks"));
-					ImGui::SliderInt(("##dc duck release ticks"), &c::movement::dc_duck_release_ticks, 1, 3);
-				}
-				ImGui::Checkbox(("floatclip sampling"), &c::movement::dc_floatclip);
-				if (c::movement::dc_floatclip) {
-					ImGui::Text(("floatclip samples"));
-					ImGui::SliderInt(("##dc floatclip samples"), &c::movement::dc_floatclip_samples, 1, 4);
-					ImGui::Text(("floatclip epsilon"));
-					ImGui::SliderFloat(("##dc floatclip epsilon"), &c::movement::dc_floatclip_epsilon, 0.00001f, 0.01f, ("%.5f"));
-				}
+				ImGui::Text(("jump + air-strafe + corner pressure + float/duck cycle"));
 			}
             ImGui::Checkbox(("auto pixelsurf"), &c::movement::pixel_surf);
             if (c::movement::pixel_surf) {
