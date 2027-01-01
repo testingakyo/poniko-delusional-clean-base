@@ -43,7 +43,7 @@ DWORD WINAPI on_attach(void* instance) {
         interfaces::console->console_printf(std::string("successfully injected").append(" \n").c_str());
 
         if (interfaces::engine->is_in_game()) {
-            interfaces::chat_element->chatprintf("#delusional#_print_injected");
+            interfaces::chat_element->chatprintf("#PONIKO#_print_injected");
         }
 	}();
 

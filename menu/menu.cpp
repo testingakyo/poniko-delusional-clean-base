@@ -578,12 +578,7 @@ void miscellaneous() {
             }
 
             ImGui::Checkbox(("auto align"), &c::movement::auto_align);
-			ImGui::Checkbox(("dc (integrated)"), &c::movement::dc);
-			if (c::movement::dc) {
-				ImGui::Keybind(("dc key"), &c::movement::dc_key, &c::movement::dc_key_s);
-				ImGui::Text(("jump + air-strafe + corner pressure + float/duck cycle"));
-			}
-            ImGui::Checkbox(("auto pixelsurf"), &c::movement::pixel_surf);
+			ImGui::Checkbox(("auto pixelsurf"), &c::movement::pixel_surf);
             if (c::movement::pixel_surf) {
                 ImGui::Keybind(("pixelsurf key"), &c::movement::pixel_surf_key, &c::movement::pixel_surf_key_s);
                 ImGui::Text(("ps ticks"));

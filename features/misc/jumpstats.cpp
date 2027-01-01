@@ -378,9 +378,9 @@ void features::misc::jumpstats::jumpstats(c_usercmd* cmd)
 
 			//recode it if u want idc :D
 			if (dist < 280.f && dist > 220.f && !c::misc::jumpstats_show_fail)
-				interfaces::chat_element->chatprintf("#delusional#_jumpstats");
+				interfaces::chat_element->chatprintf("#PONIKO#_jumpstats");
 			else if (dist < 280.f && dist > 150.f && c::misc::jumpstats_show_fail)
-				interfaces::chat_element->chatprintf("#delusional#_jumpstats");
+				interfaces::chat_element->chatprintf("#PONIKO#_jumpstats");
 		}
 		OnLand = false;
 	}

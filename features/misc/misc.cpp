@@ -6,19 +6,17 @@
 #include "../../sdk/sdk.hpp"
 
 void features::misc::update_player_connection_info() {
-	static std::string slot_names[65];
-	static bool tracker_initialized = false;
 	static float last_scan_time = 0.f;
 
 	if (!c::misc::misc_player_connection_info || !interfaces::engine ||
 		!interfaces::engine->is_in_game() || !interfaces::engine->is_connected()) {
-		tracker_initialized = false;
-		for (auto& name : slot_names)
+		features::misc::connection_tracker_initialized = false;
+		for (auto& name : features::misc::connected_player_names)
 			name.clear();
 		return;
 	}
 
-	if (tracker_initialized && interfaces::globals->realtime - last_scan_time < 0.1f)
+	if (features::misc::connection_tracker_initialized && interfaces::globals->realtime - last_scan_time < 0.1f)
 		return;
 
 	last_scan_time = interfaces::globals->realtime;
@@ -32,30 +30,30 @@ void features::misc::update_player_connection_info() {
 			current_names[index] = info.name;
 	}
 
-	if (!tracker_initialized) {
-		for (int index = 1; index <= max_clients; ++index)
-			slot_names[index] = current_names[index];
-		tracker_initialized = true;
-		return;
-	}
+		if (!features::misc::connection_tracker_initialized) {
+			for (int index = 1; index <= max_clients; ++index)
+				features::misc::connected_player_names[index] = current_names[index];
+			features::misc::connection_tracker_initialized = true;
+			return;
+		}
 
 	for (int index = 1; index <= max_clients; ++index) {
-		const bool was_connected = !slot_names[index].empty();
-		const bool is_connected = !current_names[index].empty();
-		if (was_connected == is_connected && (!was_connected || slot_names[index] == current_names[index]))
-			continue;
+			const bool was_connected = !features::misc::connected_player_names[index].empty();
+			const bool is_connected = !current_names[index].empty();
+			if (was_connected == is_connected && (!was_connected || features::misc::connected_player_names[index] == current_names[index]))
+				continue;
 
-		if (was_connected) {
-			connection_notify_list.emplace_back(
-				"player disconnected: " + slot_names[index],
-				color(255, 150, 150, 255));
-		}
+			if (was_connected) {
+				connection_notify_list.emplace_back(
+					"player disconnected: " + features::misc::connected_player_names[index],
+					color(255, 150, 150, 255));
+			}
 		if (is_connected) {
 			connection_notify_list.emplace_back(
 				"player connected: " + current_names[index],
 				color(120, 255, 120, 255));
 		}
-		slot_names[index] = current_names[index];
+		features::misc::connected_player_names[index] = current_names[index];
 	}
 }
 
@@ -367,14 +365,14 @@ void features::misc::kz_practice_logic(c_usercmd* cmd) {
 					checkpoints.pop_back();
 				pressdelay = interfaces::globals->realtime + 0.2;
 				for (int i = 1; i <= 1; ++i) {
-					interfaces::chat_element->chatprintf("#delusional#_print_saved_c");
+					interfaces::chat_element->chatprintf("#PONIKO#_print_saved_c");
 
 				}
 			}
 			else if (GetAsyncKeyState(c::misc::savepos) && !(g::local->flags() & fl_onground)){
 				pressdelay = interfaces::globals->realtime + 0.2;
 				for (int i = 1; i == 1; ++i) {
-					interfaces::chat_element->chatprintf("#delusional#_print_save_c");
+					interfaces::chat_element->chatprintf("#PONIKO#_print_save_c");
 				}
 			}
 
@@ -387,7 +385,7 @@ void features::misc::kz_practice_logic(c_usercmd* cmd) {
 					interfaces::engine->execute_cmd(cmd.c_str());
 					pressdelay = interfaces::globals->realtime + 0.2;
 					for (int i = 1; i <= 1; ++i) {
-						interfaces::chat_element->chatprintf("#delusional#_print_tp_c");
+						interfaces::chat_element->chatprintf("#PONIKO#_print_tp_c");
 					}
 				}
 				if (menu::checkkey(c::misc::nextkey, c::misc::nextkey_s)) {
@@ -395,7 +393,7 @@ void features::misc::kz_practice_logic(c_usercmd* cmd) {
 						currentcheckpoint--;
 					pressdelay = interfaces::globals->realtime + 0.2;
 					for (int i = 1; i <= 1; ++i) {
-						interfaces::chat_element->chatprintf("#delusional#_print_next_c");
+						interfaces::chat_element->chatprintf("#PONIKO#_print_next_c");
 					}
 				}
 				if (menu::checkkey(c::misc::prevkey, c::misc::prevkey_s)) {
@@ -403,7 +401,7 @@ void features::misc::kz_practice_logic(c_usercmd* cmd) {
 						currentcheckpoint++;
 					pressdelay = interfaces::globals->realtime + 0.2;
 					for (int i = 1; i <= 1; ++i) {
-						interfaces::chat_element->chatprintf("#delusional#_print_prev_c");
+						interfaces::chat_element->chatprintf("#PONIKO#_print_prev_c");
 					}
 				}
 				if (menu::checkkey(c::misc::undokey, c::misc::undokey_s)) {
@@ -412,7 +410,7 @@ void features::misc::kz_practice_logic(c_usercmd* cmd) {
 						currentcheckpoint = max(0, checkpoints.size() - 1);
 					pressdelay = interfaces::globals->realtime + 0.2;
 					for (int i = 1; i <= 1; ++i) {
-						interfaces::chat_element->chatprintf("#delusional#_print_undid_c");
+						interfaces::chat_element->chatprintf("#PONIKO#_print_undid_c");
 					}
 				}
 			}
@@ -574,7 +572,7 @@ void features::misc::clantag_spammer() {
 		if (interfaces::globals->realtime - lasttime < 1.0f)
 			return;
 
-		apply_clan_tag(xs("delusional"), xs("delusional"));
+		apply_clan_tag(xs("PONIKO"), xs("PONIKO"));
 		lasttime = interfaces::globals->realtime;
 	}
 	else if (c::misc::misc_clantag_type == 1) {
@@ -709,7 +707,7 @@ void features::misc::hit_info(i_game_event* event) {
 		if (!hitbox) {
 			hitinfo.player_name = info.name;
 			if (c::misc::misc_hit_info[0])
-				interfaces::chat_element->chatprintf("#delusional#_print_hit_1");
+				interfaces::chat_element->chatprintf("#PONIKO#_print_hit_1");
 
 			    //interfaces::chat_element->chatprintf(0, 0, " %c delusional \x08| hit %s for %d damage (%d remaining). \n", menu::color_p, hitinfo.player_name.c_str(), hitinfo.damage, hitinfo.health);
 
@@ -723,7 +721,7 @@ void features::misc::hit_info(i_game_event* event) {
 		hitinfo.player_name = info.name;
 
 		if (c::misc::misc_hit_info[0])
-			interfaces::chat_element->chatprintf("#delusional#_print_hit_2");
+			interfaces::chat_element->chatprintf("#PONIKO#_print_hit_2");
 
 		    //interfaces::chat_element->chatprintf(0, 0, " %c delusional \x08| hit %s in the %s for %d damage (%d remaining). \n", menu::color_p, hitinfo.player_name.c_str(), hitinfo.hitgroup, hitinfo.damage, hitinfo.health);
 

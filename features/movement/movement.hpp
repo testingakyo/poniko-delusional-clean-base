@@ -52,8 +52,7 @@ namespace features::movement {
 	void delay_hop(c_usercmd* cmd);
 	void edge_bug(c_usercmd* cmd);
 	void pixel_surf(c_usercmd* cmd);
-		void auto_align(c_usercmd* cmd);
-		void dc(c_usercmd* cmd);
+			void auto_align(c_usercmd* cmd);
 		void pixel_surf_detect(c_usercmd* cmd);
 	void on_create_move_post(c_usercmd* cmd);
 	void fire_man(c_usercmd* cmd);
@@ -148,26 +147,6 @@ namespace features::movement {
 			start_circle = 0.f;
 		}
 		}; inline auto_align_data_t m_autoalign_data;
-
-		struct dc_data_t {
-			bool active = false;
-			bool was_on_ground = false;
-			int air_ticks = 0;
-			int contact_ticks = 0;
-			int duck_phase = 0;
-			float saved_vertical_velocity = 0.f;
-			vec3_t surface_normal{ 0.f, 0.f, 0.f };
-
-			void reset() {
-				active = false;
-				was_on_ground = false;
-				air_ticks = 0;
-				contact_ticks = 0;
-				duck_phase = 0;
-				saved_vertical_velocity = 0.f;
-				surface_normal = vec3_t{ 0.f, 0.f, 0.f };
-			}
-		}; inline dc_data_t m_dc_data;
 
 	// ps
 	struct pixelsurf_data_t {

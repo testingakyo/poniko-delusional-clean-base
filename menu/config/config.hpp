@@ -188,14 +188,6 @@ namespace c {
 		inline int jump_bug_key_s = 1;
 		inline bool fastduck = false;
 		inline bool auto_align = false;
-		inline bool dc = false;
-		inline int dc_key = 0;
-		inline int dc_key_s = 1;
-		inline float dc_trace_distance = 2.0f;
-		inline float dc_wall_push = 450.0f;
-		inline float dc_strafe_strength = 450.0f;
-		inline int dc_vertical_ticks = 3;
-		inline int dc_vertical_mode = 1;
 		inline bool fast_ladder = false;
 		inline int fast_ladder_key = 0;
 		inline int fast_ladder_key_s = 1;

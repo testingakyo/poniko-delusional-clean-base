@@ -24,6 +24,8 @@ namespace features::misc {
 	};
 	inline std::vector<notify_t> notify_list;
 	inline std::vector<notify_t> connection_notify_list;
+	inline std::string connected_player_names[65];
+	inline bool connection_tracker_initialized = false;
 
 	struct hit_info_t {
 		std::string player_name;

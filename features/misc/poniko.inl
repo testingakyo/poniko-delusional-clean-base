@@ -130,6 +130,25 @@ namespace poniko_ui {
             for (auto& ch:label) if ((unsigned char)ch<32) ch=' ';
             rows.push_back({label,target && target==g::local});
         }
+
+        // Connection entries are owned by update_player_connection_info().
+        // They remain visible while the slot is present and disappear only
+        // after the engine reports that the player left the server.
+        if (misc_player_connection_info) {
+            for (int i=1; i<=limit; ++i) {
+                const auto& connected_name = features::misc::connected_player_names[i];
+                if (connected_name.empty()) continue;
+                bool already_listed = false;
+                for (const auto& row : rows) {
+                    if (row.label == connected_name || row.label.rfind(connected_name + " -> ", 0) == 0) {
+                        already_listed = true;
+                        break;
+                    }
+                }
+                if (!already_listed)
+                    rows.push_back({connected_name, false});
+            }
+        }
         auto& io=ImGui::GetIO();
         const int width=std::clamp(spectatorlist_w,150,500);
         const int height=18+16*(int)rows.size();

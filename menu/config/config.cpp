@@ -631,14 +631,6 @@ namespace c {
 		write_value(json[xs("visuals")][xs("removals[2]")], visuals::removals[2]);
 
 		write_value(json[xs("movement")][xs("auto_align")], movement::auto_align);
-		write_value(json[xs("movement")][xs("dc")], movement::dc);
-		write_value(json[xs("movement")][xs("dc_key")], movement::dc_key);
-		write_value(json[xs("movement")][xs("dc_key_s")], movement::dc_key_s);
-		write_value(json[xs("movement")][xs("dc_trace_distance")], movement::dc_trace_distance);
-		write_value(json[xs("movement")][xs("dc_wall_push")], movement::dc_wall_push);
-		write_value(json[xs("movement")][xs("dc_strafe_strength")], movement::dc_strafe_strength);
-		write_value(json[xs("movement")][xs("dc_vertical_ticks")], movement::dc_vertical_ticks);
-		write_value(json[xs("movement")][xs("dc_vertical_mode")], movement::dc_vertical_mode);
 			write_value(json[xs("movement")][xs("air_stuck")], movement::air_stuck);
 			write_value(json[xs("movement")][xs("air_stuck_key")], movement::air_stuck_key);
 			write_value(json[xs("movement")][xs("air_stuck_key_s")], movement::air_stuck_key_s);
@@ -1854,16 +1846,8 @@ namespace c {
 					read_value(json[xs("movement")][xs("set_view_angles")], movement::set_view_angles);
 			read_value(json[xs("movement")][xs("wall_reach")], movement::wall_reach);
 
-			read_value(json[xs("movement")][xs("auto_align")], movement::auto_align);
-			read_value(json[xs("movement")][xs("pixel_surf")], movement::pixel_surf);
-			read_value(json[xs("movement")][xs("dc")], movement::dc);
-			read_value(json[xs("movement")][xs("dc_key")], movement::dc_key);
-			read_value(json[xs("movement")][xs("dc_key_s")], movement::dc_key_s);
-			read_value(json[xs("movement")][xs("dc_trace_distance")], movement::dc_trace_distance);
-			read_value(json[xs("movement")][xs("dc_wall_push")], movement::dc_wall_push);
-				read_value(json[xs("movement")][xs("dc_strafe_strength")], movement::dc_strafe_strength);
-				read_value(json[xs("movement")][xs("dc_vertical_ticks")], movement::dc_vertical_ticks);
-				read_value(json[xs("movement")][xs("dc_vertical_mode")], movement::dc_vertical_mode);
+				read_value(json[xs("movement")][xs("auto_align")], movement::auto_align);
+				read_value(json[xs("movement")][xs("pixel_surf")], movement::pixel_surf);
 			read_value(json[xs("movement")][xs("adjust_view")], movement::adjust_view);
 			read_value(json[xs("movement")][xs("pixel_surf_ticks")], movement::pixel_surf_ticks);
 			read_value(json[xs("movement")][xs("pixel_surf_key")], movement::pixel_surf_key);
